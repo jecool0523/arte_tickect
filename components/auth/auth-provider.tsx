@@ -15,7 +15,6 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -23,48 +22,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseBrowserClient()
     const { data: { session } } = await supabase.auth.getSession()
     setSession(session)
-    setUser(session?.user ?? null)
   }
 
   const signOut = async () => {
     const supabase = getSupabaseBrowserClient()
-    await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
     setSession(null)
-    setUser(null)
   }
 
   useEffect(() => {
-    let mounted = true
-
     const supabase = getSupabaseBrowserClient()
 
-    const init = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (mounted) {
-        setSession(session)
-        setUser(session?.user ?? null)
-        setLoading(false)
-      }
-    }
-
-    init()
-
+    // Supabase emits INITIAL_SESSION after restoring the persisted browser session.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
-      if (mounted) {
-        setSession(session)
-        setUser(session?.user ?? null)
-        setLoading(false)
-      }
+      setSession(session)
+      setLoading(false)
     })
 
-    return () => {
-      mounted = false
-      subscription.unsubscribe()
-    }
+    return () => subscription.unsubscribe()
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, refresh, signOut }}>
+    <AuthContext.Provider value={{ user: session?.user ?? null, session, loading, refresh, signOut }}>
       {children}
     </AuthContext.Provider>
   )

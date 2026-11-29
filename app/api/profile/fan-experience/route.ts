@@ -5,6 +5,7 @@ import { createServerClient } from "@/lib/server/supabase-admin"
 import { enforceRateLimit } from "@/lib/server/rate-limit"
 import { calculateFanExperience, type FanActivity } from "@/lib/fan-experience"
 import { readJsonBody, RequestBodyError } from "@/lib/security/request"
+import { getSiteOrigin } from "@/lib/site-url"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -17,7 +18,13 @@ async function activity(request: NextRequest, recordVisit: boolean) {
     if (authError || !user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401, headers })
     if (recordVisit) {
       const origin = request.headers.get("origin")
-      if ((origin && origin !== request.nextUrl.origin) || request.headers.get("sec-fetch-site") === "cross-site") {
+      const requestOrigin = request.nextUrl.origin
+      const fetchSite = request.headers.get("sec-fetch-site")
+      // Next.js can normalize the request URL to localhost while preserving the browser-facing Host.
+      const host = request.headers.get("host")
+      const browserOrigin = fetchSite === "same-origin" && host ? `${request.nextUrl.protocol}//${host}` : null
+      const invalidOrigin = origin && origin !== requestOrigin && origin !== browserOrigin && origin !== getSiteOrigin(requestOrigin)
+      if (invalidOrigin || fetchSite === "cross-site" || fetchSite === "same-site") {
         return NextResponse.json({ error: "Invalid origin." }, { status: 403, headers })
       }
     }
@@ -33,7 +40,10 @@ async function activity(request: NextRequest, recordVisit: boolean) {
       if (!rate.allowed) return NextResponse.json({ error: "잠시 후 다시 시도해주세요." }, { status: 429, headers })
     }
     const { data, error } = await supabase.rpc(recordVisit ? "record_account_fan_visit" : "get_account_fan_activity", { p_user_id: user.id })
-    if (error || !data) return NextResponse.json({ error: "팬 경험치를 불러오지 못했어요." }, { status: 503, headers })
+    if (error || !data) {
+      console.error("Fan experience RPC failed", { recordVisit, code: error?.code })
+      return NextResponse.json({ error: "팬 경험치를 불러오지 못했어요." }, { status: 503, headers })
+    }
     return NextResponse.json({ experience: calculateFanExperience(data as unknown as FanActivity) }, { headers })
   } catch (error) {
     if (error instanceof RequestBodyError) return NextResponse.json({ error: error.message }, { status: error.status, headers })

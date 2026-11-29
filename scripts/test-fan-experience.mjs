@@ -57,6 +57,23 @@ assert.match(response.headers.get("Cache-Control"), /private.*no-store/)
 assert.equal((await api.GET(req("GET", "?userId=victim"))).status, 400)
 assert.equal((await api.POST(req("POST", "", { body: JSON.stringify({ points: 10000, userId: "victim", date: "2028-01-01" }) }))).status, 400)
 assert.equal((await api.POST(req("POST", "", { headers: { Origin: "http://evil.example" } }))).status, 403)
+const normalizedHost = (origin, site) => req("POST", "", { headers: {
+  Host: "127.0.0.1", Origin: origin, ...(site ? { "Sec-Fetch-Site": site } : {}),
+} })
+assert.equal((await api.POST(normalizedHost("http://127.0.0.1", "same-origin"))).status, 200)
+assert.equal((await api.POST(normalizedHost("http://127.0.0.1", "same-site"))).status, 403)
+assert.equal((await api.POST(normalizedHost("http://127.0.0.1"))).status, 403)
+assert.equal((await api.POST(normalizedHost("http://evil.example", "same-origin"))).status, 403)
+const previousSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
+try {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://tickets.example.org"
+  const proxied = (site) => req("POST", "", { headers: { Origin: "https://tickets.example.org", "Sec-Fetch-Site": site } })
+  assert.equal((await api.POST(proxied("same-origin"))).status, 200)
+  assert.equal((await api.POST(proxied("cross-site"))).status, 403)
+} finally {
+  if (previousSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL
+  else process.env.NEXT_PUBLIC_SITE_URL = previousSiteUrl
+}
 assert.equal((await api.POST(req("POST"))).status, 200)
 assert.equal(captured.name, "record_account_fan_visit")
 assert.deepEqual(captured.args, { p_user_id: "verified-user" })

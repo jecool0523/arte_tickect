@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { checkSiteEnvironment, loadSiteEnvironment } from "./sites-env.mjs"
 
 loadSiteEnvironment()
-const config = checkSiteEnvironment()
+checkSiteEnvironment()
 const base = "http://127.0.0.1:8799"
 const cases = [
   ["/", 200], ["/performances", 200], ["/club", 200], ["/login", 200],
@@ -72,8 +72,8 @@ for (const [pathname, expected, method = "GET"] of cases) {
 
 const callback = await fetch(`${base}/auth/callback?next=https%3A%2F%2Fevil.invalid`, { redirect: "manual" })
 assert.equal(callback.status, 307)
-const location = new URL(callback.headers.get("Location"))
-assert.equal(location.origin, config.NEXT_PUBLIC_SITE_URL)
+assert.match(callback.headers.get("Location"), /^\/login\?/)
+const location = new URL(callback.headers.get("Location"), base)
 assert.equal(location.pathname, "/login")
 assert.equal(location.searchParams.get("next"), "/")
 assert.match(callback.headers.get("Cache-Control"), /no-store/)

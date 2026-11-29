@@ -1,23 +1,28 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createAuthServerClient } from "@/lib/server/supabase-auth"
 import { syncProfileFromAuth } from "@/lib/server/sync-profile"
-import { getSiteOrigin } from "@/lib/site-url"
 import { isProfileComplete } from "@/lib/profile"
 import { syncLegacyBookings } from "@/lib/server/profile-onboarding"
 
-function safeNextUrl(request: NextRequest) {
-  const origin = getSiteOrigin(request.nextUrl.origin)
+function safeNextPath(request: NextRequest) {
+  const origin = request.nextUrl.origin
   try {
     const target = new URL(request.nextUrl.searchParams.get("next") || "/", origin)
-    return target.origin === origin ? target : new URL("/", origin)
+    if (target.origin !== origin || target.pathname.startsWith("//")) return "/"
+    return `${target.pathname}${target.search}${target.hash}`
   } catch {
-    return new URL("/", origin)
+    return "/"
   }
+}
+
+function redirectOnCallbackOrigin(location: string) {
+  // The browser must stay on the origin that received the host-only session cookies.
+  return new NextResponse(null, { status: 307, headers: { Location: location, "Cache-Control": "private, no-store" } })
 }
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code")
-  const next = safeNextUrl(request)
+  const next = safeNextPath(request)
 
   if (code) {
     const supabase = await createAuthServerClient()
@@ -28,25 +33,16 @@ export async function GET(request: NextRequest) {
 
       const { data: profile } = await supabase.from("profiles")
         .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", data.user.id).maybeSingle()
-      if (!isProfileComplete(profile) && next.pathname !== "/profile") {
-        const setup = new URL("/profile/setup", next.origin)
-        setup.searchParams.set("next", `${next.pathname}${next.search}${next.hash}`)
-        const response = NextResponse.redirect(setup)
-        response.headers.set("Cache-Control", "private, no-store")
-        return response
+      if (!isProfileComplete(profile) && next.split(/[?#]/, 1)[0] !== "/profile") {
+        const params = new URLSearchParams({ next })
+        return redirectOnCallbackOrigin(`/profile/setup?${params}`)
       }
       if (isProfileComplete(profile)) await syncLegacyBookings(data.user.id)
 
-      const response = NextResponse.redirect(next)
-      response.headers.set("Cache-Control", "private, no-store")
-      return response
+      return redirectOnCallbackOrigin(next)
     }
   }
 
-  const errorUrl = new URL("/login", getSiteOrigin(request.nextUrl.origin))
-  errorUrl.searchParams.set("error", "oauth_callback_failed")
-  errorUrl.searchParams.set("next", `${next.pathname}${next.search}${next.hash}`)
-  const response = NextResponse.redirect(errorUrl)
-  response.headers.set("Cache-Control", "private, no-store")
-  return response
+  const params = new URLSearchParams({ error: "oauth_callback_failed", next })
+  return redirectOnCallbackOrigin(`/login?${params}`)
 }

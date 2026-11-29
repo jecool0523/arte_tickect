@@ -16,12 +16,18 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
     if (!userId) { setState(null); return }
     const controller = new AbortController()
     let busy = false
+    let refreshQueued = false
     let recordedDay = ""
     let retryNeeded = false
     const refresh = async (force = false) => {
       const today = koreaVisitDate()
       const shouldRecordVisit = recordedDay !== today
-      if (document.visibilityState !== "visible" || busy || (!force && !shouldRecordVisit && !retryNeeded)) return
+      if (controller.signal.aborted || document.visibilityState !== "visible") return
+      if (busy) {
+        refreshQueued ||= force
+        return
+      }
+      if (!force && !shouldRecordVisit && !retryNeeded) return
       busy = true
       try {
         const response = await fetch("/api/profile/fan-experience", {
@@ -33,7 +39,7 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error("Fan activity unavailable")
         const { experience } = await response.json() as { experience: FanExperience }
         if (!controller.signal.aborted) {
-          recordedDay = experience.visitDate
+          recordedDay = experience.visitedToday ? experience.visitDate : ""
           retryNeeded = false
           setState({ userId, experience, unavailable: false })
         }
@@ -42,18 +48,28 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
           retryNeeded = true
           setState({ userId, experience: null, unavailable: true })
         }
-      } finally { busy = false }
+      } finally {
+        busy = false
+        if (refreshQueued) {
+          refreshQueued = false
+          void refresh(true)
+        }
+      }
     }
-    const visible = () => { void refresh(true) }
-    const changed = () => { void refresh(true) }
+    const refreshVisibleActivity = () => { void refresh(true) }
+    const restorePage = (event: PageTransitionEvent) => { if (event.persisted) void refresh(true) }
     void refresh(true)
-    document.addEventListener("visibilitychange", visible)
-    window.addEventListener("arte-fan-activity-changed", changed)
+    document.addEventListener("visibilitychange", refreshVisibleActivity)
+    window.addEventListener("arte-fan-activity-changed", refreshVisibleActivity)
+    window.addEventListener("online", refreshVisibleActivity)
+    window.addEventListener("pageshow", restorePage)
     const timer = window.setInterval(() => { void refresh() }, 60_000)
     return () => {
       controller.abort()
-      document.removeEventListener("visibilitychange", visible)
-      window.removeEventListener("arte-fan-activity-changed", changed)
+      document.removeEventListener("visibilitychange", refreshVisibleActivity)
+      window.removeEventListener("arte-fan-activity-changed", refreshVisibleActivity)
+      window.removeEventListener("online", refreshVisibleActivity)
+      window.removeEventListener("pageshow", restorePage)
       window.clearInterval(timer)
     }
   }, [userId])

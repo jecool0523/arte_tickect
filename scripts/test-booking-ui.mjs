@@ -171,6 +171,21 @@ render(harness(), () => SeatRoute({ musical: { id: "rent", title: "fixture", sea
 await new Promise(setImmediate)
 assert.equal(navigation.at(-1),"/performances/rent/booking","Exhausted account returns to booking explanation")
 
+const BookingComplete = load(path.join(root, "components/booking-complete-route-page.tsx")).default
+const completeHarness = harness()
+const renderCompletion = () => render(completeHarness, () => BookingComplete({ musical: { id: "rent" } }), false)
+assert.ok(!nodes(renderCompletion()).some(node => node.props?.className?.includes("arte-booking-success")))
+const confirmedTicket = { bookingId: 1, name: "대표", studentId: "1234", seatGrade: "VIP", selectedSeats: [seat.id],
+  musicalTitle: "fixture", musicalDate: "", musicalTime: "", venue: "" }
+context.setCompletion("rent", { ticket: confirmedTicket, shareToken: null })
+render(provider, () => Provider({ children: null }))
+const confirmedPage = renderCompletion()
+const successIcon = find(confirmedPage, node => node.type === "Icon:CircleCheck")
+assert.match(successIcon.props.className, /arte-booking-success/)
+find(confirmedPage, node => node.props?.["aria-hidden"] === "true" && nodes(node).includes(successIcon))
+assert.equal(text(find(confirmedPage, node => node.type === "h1")), "예매가 완료되었습니다.")
+assert.equal(find(confirmedPage, node => node.props?.variant === "success").props.ticket, confirmedTicket)
+
 const Fullscreen = load(path.join(root, "hooks/use-fullscreen.ts")).useFullscreen, fh = harness()
 let api = render(fh, Fullscreen), requests = 0
 const element = { async requestFullscreen() { requests++; document.fullscreenElement = element; listeners.get("fullscreenchange")?.() } }
@@ -191,4 +206,4 @@ const unsupportedHarness = harness()
 render(unsupportedHarness, Fullscreen); const unsupported = render(unsupportedHarness, Fullscreen)
 assert.equal(unsupported.isSupported, false); await unsupported.toggleFullscreen(); assert.equal(requests, 2)
 for (const h of [fh, unsupportedHarness]) for (const slot of h.slots) slot?.cleanup?.()
-console.log("Booking UI: effects settle, no-op identity, back/change controls, atomic clear, seat/badge removal, reserved seats and fullscreen enter/exit/Escape/failure/unsupported passed.")
+console.log("Booking UI: stable effects, seat controls, quota, confirmation animation and fullscreen states passed.")

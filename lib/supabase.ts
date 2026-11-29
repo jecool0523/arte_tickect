@@ -15,6 +15,7 @@ export function getSupabaseBrowserClient() {
     browserClient = createBrowserClient<Database>(
       url,
       publishableKey,
+      { auth: { persistSession: true, autoRefreshToken: true } },
     )
   }
 

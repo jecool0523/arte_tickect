@@ -9,7 +9,7 @@ const { renderToStaticMarkup } = require("react-dom/server")
 function load(filename, mocks = {}) {
   const exports = {}
   const source = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText
-  new Script(source, { filename }).runInNewContext({ exports, URL, console, require: (name) => name in mocks ? mocks[name] : require(name) })
+  new Script(source, { filename }).runInNewContext({ exports, URL, URLSearchParams, console, require: (name) => name in mocks ? mocks[name] : require(name) })
   return exports
 }
 const profile = load("lib/profile.ts")
@@ -84,14 +84,21 @@ const callback = load("app/auth/callback/route.ts", {
   ...mocks,
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => ({ ...client, auth: { exchangeCodeForSession: async () => ({ data: { user }, error: null }) } }) },
   "@/lib/server/sync-profile": { syncProfileFromAuth: async () => ({ success: true }) },
-  "@/lib/site-url": { getSiteOrigin: () => "https://app.example.org" },
-  "next/server": { NextResponse: { redirect: (url) => ({ url: url.toString(), headers: new Headers() }) } },
+  "next/server": { NextResponse: Response },
 })
 const request = (next) => ({ nextUrl: new URL(`https://app.example.org/auth/callback?code=sample&next=${encodeURIComponent(next)}`) })
-assert.equal(new URL((await callback.GET(request("/profile"))).url).pathname, "/profile")
-const setup = new URL((await callback.GET(request("/performances/rent/booking"))).url)
+const profileRedirect = await callback.GET(request("/profile"))
+assert.equal(profileRedirect.status, 307)
+assert.equal(profileRedirect.headers.get("Location"), "/profile", "OAuth must keep the origin that received the session cookie")
+assert.match(profileRedirect.headers.get("Cache-Control"), /private.*no-store/)
+const setup = new URL((await callback.GET(request("/performances/rent/booking"))).headers.get("Location"), "https://app.example.org")
 assert.equal(setup.pathname, "/profile/setup")
 assert.equal(setup.searchParams.get("next"), "/performances/rent/booking")
+savedProfile = { username: "Alice123", display_name: "테스트", student_id: "1323", contact_number: "01012345678", profile_completed_at: "2026-10-06" }
+for (const next of ["https://evil.invalid", "https://app.example.org//evil.invalid", "/\\evil.invalid", "/.//evil.invalid"]) {
+  assert.equal((await callback.GET(request(next))).headers.get("Location"), "/", next)
+}
+assert.equal((await callback.GET(request("/performances/rent?stage=1#cast"))).headers.get("Location"), "/performances/rent?stage=1#cast")
 const card = readFileSync("components/auth/login-card.tsx", "utf8")
 assert.ok(card.includes("OAuthLoginButton"))
 assert.doesNotMatch(card, /EmailAuth|type="password"|회원가입/)

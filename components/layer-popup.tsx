@@ -20,8 +20,8 @@ export default function LayerPopup({ open, onOpenChange, title, description, chi
   return <Dialog.Root open={open} onOpenChange={onOpenChange}>
     {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-50 bg-gray-950/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none" />
-      <Dialog.Content className="fixed left-1/2 top-1/2 z-[60] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-xl outline-none sm:p-6">
+      <Dialog.Overlay className="arte-modal-overlay fixed inset-0 z-50 bg-gray-950/50 backdrop-blur-sm" />
+      <Dialog.Content className="arte-modal fixed left-1/2 top-1/2 z-[60] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-xl outline-none sm:p-6">
         <div className="mb-5 pr-10">
           <Dialog.Title className="text-xl font-bold leading-7">{title}</Dialog.Title>
           <Dialog.Description className="mt-2 text-base leading-6 text-gray-600">{description}</Dialog.Description>

@@ -10,6 +10,10 @@ let effect
 const calls = []
 const listeners = new Map()
 let intervalCallback
+let visible = true
+let visitedToday = true
+let responseOk = true
+let responseGate
 const react = {
   createContext: value => ({ Provider: "Provider", value }),
   useContext: context => context.value,
@@ -28,16 +32,17 @@ const source = ts.transpileModule(readFileSync("components/auth/fan-experience-p
 } }).outputText
 new Function("require", "module", "exports", "document", "window", "fetch", source)(
   name => mocks[name] ?? require(name), module, module.exports,
-  { visibilityState: "visible", addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) },
+  { get visibilityState() { return visible ? "visible" : "hidden" }, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) },
   { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name), setInterval: fn => { intervalCallback = fn; return 1 }, clearInterval: () => {} },
   async (_url, options) => {
     calls.push(options)
-    return { ok: true, json: async () => ({ experience: { visitDate: today, totalXp: 10 } }) }
+    if (responseGate) await responseGate
+    return { ok: responseOk, json: async () => ({ experience: { visitDate: today, visitedToday, totalXp: 10 } }) }
   },
 )
 module.exports.FanExperienceProvider({ children: null })
 assert.deepEqual(effect.deps, ["verified-user"], "Route changes cannot restart the provider")
-effect.callback()
+const cleanup = effect.callback()
 const flush = async () => { await Promise.resolve(); await new Promise(setImmediate) }
 await flush()
 assert.equal(calls.length, 1)
@@ -62,4 +67,41 @@ assert.equal(calls[3].method, "POST", "A new Korea calendar date records one new
 intervalCallback()
 await flush()
 assert.equal(calls.length, 4, "The minute timer does not repeat same-day API calls")
-console.log("Fan experience provider: route-independent mount, one visit write per day, read-only activity refresh and no repeat polling passed.")
+
+visitedToday = false
+listeners.get("pageshow")({ persisted: true })
+await flush()
+assert.equal(calls.at(-1).method, "GET", "A restored page checks current activity")
+intervalCallback()
+await flush()
+assert.equal(calls.at(-1).method, "POST", "A reported date does not prove a visit was recorded")
+responseOk = false
+intervalCallback()
+await flush()
+const failed = calls.length
+visible = false
+listeners.get("online")()
+await flush()
+assert.equal(calls.length, failed, "Hidden pages do not record a visit")
+visible = true
+visitedToday = true
+responseOk = true
+listeners.get("online")()
+await flush()
+assert.equal(calls.length, failed + 1, "Connectivity recovery retries without waiting for the timer")
+assert.equal(calls.at(-1).method, "POST")
+
+let releaseResponse
+responseGate = new Promise(resolve => { releaseResponse = resolve })
+listeners.get("visibilitychange")()
+listeners.get("arte-fan-activity-changed")()
+listeners.get("arte-fan-activity-changed")()
+assert.equal(calls.length, failed + 2, "Only one request runs at a time")
+responseGate = undefined
+releaseResponse()
+await flush()
+assert.equal(calls.length, failed + 3, "Refreshes received in flight coalesce into one follow-up")
+cleanup()
+assert.equal(listeners.size, 0)
+assert.equal(calls.at(-1).signal.aborted, true)
+console.log("Fan experience provider: daily recording, incomplete and failed writes, visibility, recovery and cleanup passed.")

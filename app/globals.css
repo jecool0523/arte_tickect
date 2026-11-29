@@ -6,6 +6,143 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Motion adapted from transitions.dev. */
+@media (prefers-reduced-motion: no-preference) {
+  .arte-text-reveal {
+    --stagger-dur: 500ms;
+    --stagger-distance: 12px;
+    --stagger-stagger: 40ms;
+    --stagger-blur: 3px;
+    --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    animation: arte-text-reveal var(--stagger-dur) var(--stagger-ease) both;
+  }
+
+  .arte-text-reveal--second {
+    animation-delay: var(--stagger-stagger);
+  }
+
+  .arte-modal,
+  .arte-modal-overlay {
+    --modal-open-dur: 250ms;
+    --modal-close-dur: 150ms;
+    --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .arte-modal {
+    --modal-scale: 0.96;
+  }
+
+  .arte-modal[data-state="open"] {
+    animation: arte-modal-open var(--modal-open-dur) var(--modal-ease) both;
+  }
+
+  .arte-modal[data-state="closed"] {
+    animation: arte-modal-close var(--modal-close-dur) var(--modal-ease) both;
+  }
+
+  .arte-modal-overlay[data-state="open"] {
+    animation: arte-overlay-open var(--modal-open-dur) var(--modal-ease) both;
+  }
+
+  .arte-modal-overlay[data-state="closed"] {
+    animation: arte-overlay-close var(--modal-close-dur) var(--modal-ease) both;
+  }
+
+  .arte-featured-badge {
+    animation:
+      arte-badge-slide 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      arte-badge-pop 500ms cubic-bezier(0.34, 1.36, 0.64, 1) both;
+  }
+
+  .arte-booking-success {
+    animation: arte-booking-success 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .arte-booking-success path {
+    stroke-dasharray: 10;
+    animation: arte-check-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+
+  .arte-details-chevron {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .arte-details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 250ms cubic-bezier(0.22, 1, 0.36, 1),
+        content-visibility 250ms allow-discrete;
+    }
+
+    .arte-details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+.arte-details[open] .arte-details-chevron {
+  transform: scaleY(-1);
+}
+
+@keyframes arte-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+    filter: blur(var(--stagger-blur));
+  }
+}
+
+@keyframes arte-modal-open {
+  from {
+    opacity: 0;
+    scale: var(--modal-scale);
+  }
+}
+
+@keyframes arte-modal-close {
+  to {
+    opacity: 0;
+    scale: var(--modal-scale);
+  }
+}
+
+@keyframes arte-overlay-open {
+  from { opacity: 0; }
+}
+
+@keyframes arte-overlay-close {
+  to { opacity: 0; }
+}
+
+@keyframes arte-badge-slide {
+  from { translate: -6px 8px; }
+}
+
+@keyframes arte-badge-pop {
+  from {
+    opacity: 0;
+    scale: 0.65;
+    filter: blur(2px);
+  }
+}
+
+@keyframes arte-booking-success {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-24deg);
+    filter: blur(4px);
+  }
+  75% { transform: translateY(-2px) rotate(0deg); }
+}
+
+@keyframes arte-check-draw {
+  from { stroke-dashoffset: 10; }
+  to { stroke-dashoffset: 0; }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

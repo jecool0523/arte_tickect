@@ -51,7 +51,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
                     sizes="160px"
                     className="object-contain"
                   />
-                  {index === 0 && <Badge className="absolute left-2 top-2 bg-red-500 text-xs text-white">HOT</Badge>}
+                  {index === 0 && <Badge className="arte-featured-badge absolute left-2 top-2 bg-red-500 text-xs text-white">HOT</Badge>}
                 </div>
                 <div className="pt-2">
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{musical.title.replace(/[<>]/g, "")}</h3>
@@ -74,8 +74,8 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
                 <span className="mb-2 inline-block rounded-full border border-white/5 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-purple-400 backdrop-blur-sm">
                   DIMI-ARTE
                 </span>
-                <h3 className="text-lg font-bold leading-tight tracking-wide text-white">What is ARTE?</h3>
-                <p className="mt-1 text-xs font-medium text-gray-400">연극과 뮤지컬 동아리 소개</p>
+                <h3 className="arte-text-reveal text-lg font-bold leading-tight tracking-wide text-white">What is ARTE?</h3>
+                <p className="arte-text-reveal arte-text-reveal--second mt-1 text-xs font-medium text-gray-400">연극과 뮤지컬 동아리 소개</p>
               </div>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white shadow-sm transition-all duration-300 group-hover:bg-white group-hover:text-black">
                 <Info className="h-5 w-5" />

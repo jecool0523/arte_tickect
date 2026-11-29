@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { CheckCircle, Ticket } from "lucide-react"
+import { CircleCheck, Ticket } from "lucide-react"
 import BookingTicket from "@/components/booking-ticket"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { Button } from "@/components/ui/button"
@@ -27,8 +27,8 @@ export default function BookingCompleteRoutePage({ musical }: { musical: Musical
       <Card className="mx-auto w-full max-w-lg border border-gray-200 bg-white shadow-lg">
         <CardContent className="pt-6 text-center">
           <div className="mb-4 flex justify-center">
-            <div className="relative">
-              <CheckCircle className="h-16 w-16 text-green-500" />
+            <div className="relative" aria-hidden="true">
+              <CircleCheck className="arte-booking-success h-16 w-16 text-green-500" />
               <Ticket className="absolute -right-1 -top-1 h-6 w-6 text-gray-900" />
             </div>
           </div>
