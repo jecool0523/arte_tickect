@@ -1,21 +1,16 @@
-"use client"
-
 import Image from "next/image"
 import Link from "next/link"
 import { CheckCircle2, Info } from "lucide-react"
 import AppBottomNav from "@/components/app-bottom-nav"
+import HomeSplash from "@/components/home-splash"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { MusicalInfo } from "@/types/musical"
 
-function formatDate(date: string) {
-  return date.replace(/년 |월 /g, ".").replace("일", "")
-}
-
 export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
-
   return (
     <div className="flex h-[100dvh] w-full flex-col bg-gray-50 dark:bg-gray-900">
+      <HomeSplash />
       <header className="shrink-0 bg-gray-50 dark:bg-gray-900">
         <div className="p-4 text-center">
           <h1 className="text-lg font-bold text-gray-900 dark:text-white">아르떼</h1>
@@ -83,37 +78,6 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
             </div>
           </Link>
         </div>
-
-        <section className="px-4 pb-20">
-          <h2 className="pb-3 text-xl font-bold text-gray-900 dark:text-white">공연 목록</h2>
-          <div className="space-y-4">
-            {musicals.map((musical) => (
-              <Link
-                key={musical.id}
-                href={`/performances/${musical.id}`}
-                className="flex w-full cursor-pointer items-center gap-4 rounded-lg p-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-              >
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-purple-600 dark:text-purple-400">{musical.genre.replace(/[{}]/g, "")}</p>
-                  <h3 className="font-bold text-gray-900 dark:text-white">{musical.title}</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {musical.venue} · {formatDate(musical.date)}
-                  </p>
-                </div>
-                <div className="relative h-24 w-[68px] shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
-                  <Image
-                    src={musical.posterImage || "/placeholder.svg"}
-                    alt={musical.title}
-                    fill
-                    unoptimized
-                    sizes="68px"
-                    className="object-contain"
-                  />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
       </main>
 
       <footer className="shrink-0 border-t border-gray-200 bg-gray-50/80 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/80">
