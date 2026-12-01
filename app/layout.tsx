@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     images: ["/toc-toc/poster.jpg"],
   },
   icons: {
-    icon: "/arte_icon.png",
+    icon: { url: "/arte_logo.ico", type: "image/x-icon" },
   },
   verification: {
     google:"8dWSZu37D_Ii3mHGfkZ3bBoyxWazDyLAroX2qVjJsuA",
