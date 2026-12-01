@@ -1,0 +1,141 @@
+.splash {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash {
+    --draw-delay: 100ms;
+    --draw-duration: 1300ms;
+    --star-duration: 340ms;
+    --star-delay: calc(var(--draw-delay) + var(--draw-duration) + 90ms);
+    --wordmark-delay: calc(var(--star-delay) + var(--star-duration) + 40ms);
+    --letter-duration: 240ms;
+    --letter-stagger: 84ms;
+    --exit-delay: calc(var(--wordmark-delay) + 3 * var(--letter-stagger) + var(--letter-duration) + 760ms);
+
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: white;
+    animation: splash-exit 480ms ease-in-out var(--exit-delay) both;
+  }
+
+  :focus-within > .splash {
+    display: none;
+  }
+
+  .splashLogo {
+    width: clamp(7rem, 25vw, 9rem);
+    height: auto;
+    overflow: visible;
+  }
+
+  .splashStroke {
+    stroke-dasharray: 1 1;
+    animation: draw-logo var(--draw-duration) linear var(--draw-delay) both;
+  }
+
+  .splashStar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: reveal-star var(--star-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay) both;
+  }
+
+  .splashSparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: burst-star 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay) both;
+  }
+
+  .splashWordmark {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(1.45);
+  }
+
+  .splashWordmark path {
+    animation: reveal-letter var(--letter-duration) cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--wordmark-delay) + var(--letter-delay, 0ms)) both;
+  }
+
+  .splashWordmark path:nth-child(2) {
+    --letter-delay: var(--letter-stagger);
+  }
+
+  .splashWordmark path:nth-child(3) {
+    --letter-delay: calc(2 * var(--letter-stagger));
+  }
+
+  .splashWordmark path:nth-child(4) {
+    --letter-delay: calc(3 * var(--letter-stagger));
+  }
+
+  @keyframes draw-logo {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes reveal-star {
+    0% {
+      opacity: 0;
+      transform: scale(0.3) rotate(-38deg);
+    }
+
+    55% {
+      opacity: 1;
+      transform: scale(1.18) rotate(9deg);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes reveal-letter {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes burst-star {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+
+    25% {
+      opacity: 0.9;
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+  }
+
+  @keyframes splash-exit {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
