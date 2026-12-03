@@ -95,7 +95,14 @@ arte_musical_application_period.musical_name (고유)
 
 검토 SQL, 여섯 원격 migration 버전과 ROLLBACK 검사 목록은 [DB 변경 관리](../database/README.md)에 모았다. 과거 적용 SQL이나 동결 스냅샷은 덮어쓰지 않았다.
 
-알려진 기존 불일치: 사용하지 않는 `/api/admin/reviews` 경로의 `admin_delete_review` RPC는 실제 DB에 없다. 앱 타입의 역사적 계약에만 남았고 호출은 현재 성공하지 않는다. 이번 작업에서 권한 확인 없는 삭제 함수를 새로 만들어 활성화하지 않았다. 관리자 리뷰 삭제 기능은 별도 인증/권한 처리와 함께 구현해야 한다.
+관리자 리뷰 삭제: 2026-12-03 `admin_delete_review(p_admin_id, p_review_id)`를 service_role 전용으로 추가했다. `/api/admin/reviews`가 세션과 관리자 여부를 확인한 뒤 호출하며 DB가 현재 `is_admin`을 다시 확인한다. 리뷰 첨부 Storage 파일은 삭제하지 않는다.
+
+## 2026-12-03 정리
+
+- `bookings`·`seat_status`·`"review-images"`·`presale_access_keys`와 코드 방식 RPC는 `archive` 스키마로 옮겼다(데이터 보존, API 역할 접근 불가). 위 표의 `public.` 보존/종료 항목은 이제 `archive.`에 있다.
+- `public.all_reservations`: 네 예약 출처를 `source_id, booking_id`로 묶은 읽기 전용 뷰. security_invoker라 기존 본인 전용 RLS가 그대로 적용된다. 쓰기는 기존 출처별 RPC를 사용한다.
+- `pg_graphql` 확장을 제거해 GraphQL 노출 경고를 해소했다. Email provider는 비활성화했다(HIBP는 Pro 전용).
+- 적용 버전과 검사는 [DB 변경 관리](../database/README.md#2026-12-03-적용-이력).
 
 ## 검증과 남은 알림
 

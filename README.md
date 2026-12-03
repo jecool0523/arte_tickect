@@ -7,7 +7,7 @@
 ## 현재 기능
 
 - 홈 · 공연 · 아르떼 · 프로필 하단 내비게이션과 공연 상세·좌석 선택.
-- Google 로그인과 최초 프로필 등록: 이메일 앞부분을 기본값으로 하는 수정 가능한 영문·숫자 아이디, 이름, 학번, 연락처. 이메일·비밀번호 가입/로그인은 제공하지 않습니다.
+- Google·카카오 로그인과 최초 프로필 등록: 이메일 앞부분을 기본값으로 하는 수정 가능한 영문·숫자 아이디, 이름, 학번, 연락처. 이메일·비밀번호 가입/로그인은 제공하지 않습니다.
 - 이름·학번이 정확히 일치하는 미연결 이전 예약 동기화. 다른 계정의 예약 소유권은 변경하지 않습니다. 이 연결은 본인 인증이 아닙니다.
 - 내 예약 목록에서 본인 티켓 확인·이미지 저장·예약 취소·재예매. 재예매는 새 좌석을 선택하는 새 예약이며 이전 좌석을 보장하지 않습니다.
 - 팬 경험치: 유효 예약(`confirmed`/`completed`) 1건 100점, 계정에 연결된 리뷰 1개 50점, 로그인 방문 한국 날짜 하루 1회 10점. 새싹 팬·단골 팬·열성 팬·아르떼 서포터의 시작 점수는 각각 0·200·500·1,000점입니다.
@@ -30,7 +30,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`http://localhost:3000`을 엽니다. Google 로그인에는 Supabase Redirect URLs에 해당 환경의 `/auth/callback` 등록이 필요합니다. [로그인·계정 구조](docs/login-db-structure.md)를 참고하세요. 이 저장소는 새 Supabase 프로젝트를 자동 초기화하는 패키지가 아닙니다.
+`http://localhost:3000`을 엽니다. Google·카카오 로그인에는 Supabase Redirect URLs에 해당 환경의 `/auth/callback` 등록이 필요합니다. [로그인·계정 구조](docs/login-db-structure.md)를 참고하세요. 이 저장소는 새 Supabase 프로젝트를 자동 초기화하는 패키지가 아닙니다.
 
 ## 설정과 기술 구성
 
@@ -57,7 +57,7 @@ node scripts/security-regression.mjs
 node scripts/test-database-structure.mjs
 ```
 
-전체 21개 로컬 회귀 검사와 DB·Worker 검사 방법은 [검증 가이드](docs/testing.md)에 있습니다. 타입 검사와 Next 빌드는 `.next/types` 생성 충돌을 피하기 위해 동시에 실행하지 않습니다.
+전체 23개 로컬 회귀 검사와 DB·Worker 검사 방법은 [검증 가이드](docs/testing.md)에 있습니다. 타입 검사와 Next 빌드는 `.next/types` 생성 충돌을 피하기 위해 동시에 실행하지 않습니다.
 
 일반 Next 빌드는 `pnpm build`, Sites 배포용 빌드는 `pnpm build:sites`, 로컬 Worker는 `pnpm preview:sites`(`http://127.0.0.1:8799`)입니다. 배포 전 공개 빌드 설정과 런타임 origin을 일치시켜야 합니다. [Sites 배포 안내](docs/sites-deployment.md)를 확인하세요. GitHub push만으로 Sites 게시본이 갱신되는 것은 아닙니다.
 

@@ -19,7 +19,7 @@ export default function ProfileGuide() {
     setOpen(nextOpen)
   }
 
-  return <LayerPopup open={open} onOpenChange={onOpenChange} title="프로필, 이렇게 사용해요" description="Google 로그인 후 내 정보와 티켓, 팬 등급을 한곳에서 확인해요."
+  return <LayerPopup open={open} onOpenChange={onOpenChange} title="프로필, 이렇게 사용해요" description="Google·카카오 로그인 후 내 정보와 티켓, 팬 등급을 한곳에서 확인해요."
     trigger={<Button type="button" variant="ghost" className="h-10 gap-2 text-sm text-purple-700 hover:bg-purple-50"><CircleHelp className="h-4 w-4" aria-hidden="true" />프로필 사용 안내</Button>}>
     <div className="space-y-3">
       {[

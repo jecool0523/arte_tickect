@@ -34,8 +34,6 @@ export type ReviewRow = GeneratedDatabase["public"]["Tables"]["reviews"]["Row"]
 
 export type PublicReviewRow = Pick<ReviewRow, "id" | "musical_id" | "user_name" | "content" | "image_url" | "rating" | "created_at">
 
-export type PresaleAccessKeyRow = GeneratedDatabase["public"]["Tables"]["presale_access_keys"]["Row"]
-
 export type ProfileRow = GeneratedDatabase["public"]["Tables"]["profiles"]["Row"]
 
 export type Database = {
@@ -72,37 +70,6 @@ export type Database = {
       }
       arte_musical_tickets: BookingTable
       dead_poets_society_bookings: BookingTable
-      presale_access_keys: {
-        Row: PresaleAccessKeyRow
-        Insert: {
-          id?: never
-          musical_id: string
-          key_hash: string
-          label?: string | null
-          starts_at?: string | null
-          ends_at?: string | null
-          max_uses?: number | null
-          max_seats_per_booking?: number | null
-          used_count?: number
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          musical_id?: string
-          key_hash?: string
-          label?: string | null
-          starts_at?: string | null
-          ends_at?: string | null
-          max_uses?: number | null
-          max_seats_per_booking?: number | null
-          used_count?: number
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: ProfileRow
         Insert: {
@@ -157,7 +124,9 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: Record<string, never>
+    Views: {
+      all_reservations: GeneratedDatabase["public"]["Views"]["all_reservations"]
+    }
     Functions: {
       submit_support_inquiry: {
         Args: { p_user_id: string; p_request_key: string; p_content: string }
@@ -216,24 +185,6 @@ export type Database = {
         Args: { p_bucket: string; p_subject_hash: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
       }
-      consume_presale_access_key: {
-        Args: {
-          p_musical_id: string
-          p_key: string
-        }
-        Returns: boolean
-      }
-      create_presale_access_key: {
-        Args: {
-          p_musical_id: string
-          p_key: string
-          p_label?: string | null
-          p_starts_at?: string | null
-          p_ends_at?: string | null
-          p_max_uses?: number | null
-        }
-        Returns: number
-      }
       create_review: {
         Args: {
           p_musical_id: string
@@ -249,47 +200,6 @@ export type Database = {
         Args: { p_review_id: number; p_deletion_token: string }
         Returns: boolean
       }
-      delete_review_with_password: {
-        Args: {
-          p_review_id: number
-          p_password: string
-        }
-        Returns: boolean
-      }
-      release_presale_access_key: {
-        Args: {
-          p_musical_id: string
-          p_key: string
-        }
-        Returns: boolean
-      }
-      get_presale_access_key_seat_limit: {
-        Args: {
-          p_musical_id: string
-          p_key: string
-        }
-        Returns: number | null
-      }
-      validate_presale_access_key: {
-        Args: {
-          p_musical_id: string
-          p_key: string
-        }
-        Returns: boolean
-      }
-      update_profile: {
-        Args: {
-          p_user_id: string
-          p_display_name: string | null
-          p_student_id: string | null
-          p_avatar_url: string | null
-        }
-        Returns: {
-          success: boolean
-          error?: string
-          code?: string
-        }
-      }
       save_profile_and_sync_bookings: {
         Args: { p_user_id: string; p_username: string; p_display_name: string; p_student_id: string; p_contact_number: string }
         Returns: { success: boolean; linked_count?: number; error?: string; code?: string }
@@ -303,16 +213,6 @@ export type Database = {
         Returns: {
           success: boolean
           message?: string
-          error?: string
-        }
-      }
-      get_user_email_status: {
-        Args: { p_user_id: string }
-        Returns: {
-          success: boolean
-          email?: string
-          email_confirmed?: boolean
-          email_confirmed_at?: string | null
           error?: string
         }
       }
@@ -362,10 +262,9 @@ export type Database = {
           code?: string
         }
       }
-      // Historical endpoint contract only; RPC is NOT installed in the live DB.
-      // Do not grant/create this function without verified administrator authorization.
+      // Server-only (service_role). The DB rechecks profiles.is_admin for p_admin_id.
       admin_delete_review: {
-        Args: { p_review_id: number }
+        Args: { p_admin_id: string; p_review_id: number }
         Returns: {
           success: boolean
           error?: string

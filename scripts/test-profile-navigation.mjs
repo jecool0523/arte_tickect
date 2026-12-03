@@ -32,13 +32,12 @@ const mocks = {
   "@/lib/profile": profile,
   "@/lib/server/reservations": reservationQueries,
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => client },
-  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async () => ({ data: { success: true, email_confirmed: true }, error: null }) }) },
   "@/lib/server/profile-onboarding": { syncLegacyBookings: async (id) => { assert.equal(id, "self"); syncCalls++; events.push("sync"); if (syncGate) await syncGate; return { success: true } } },
   "@/components/ui/card": Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle"].map((name) => [name, stub(name).default])),
   "@/components/ui/button": { Button: stub("Button").default },
   "next/link": stub("Link"),
 }
-for (const name of ["account-page-shell", "login-card", "profile-form", "logout-button", "account-delete-button", "resend-confirmation-button", "sync-profile-button", "fan-experience-card", "profile-guide", "arte-membership-card", "support-inquiries"]) mocks[`@/components/auth/${name}`] = stub(name)
+for (const name of ["account-page-shell", "login-card", "profile-form", "logout-button", "account-delete-button", "sync-profile-button", "fan-experience-card", "profile-guide", "arte-membership-card", "support-inquiries"]) mocks[`@/components/auth/${name}`] = stub(name)
 const Page = load("app/profile/page.tsx", mocks).default
 assert.match(renderToStaticMarkup(await Page()), /data-component="login-card"/)
 assert.equal(syncCalls, 0)
@@ -103,4 +102,4 @@ const card = readFileSync("components/auth/login-card.tsx", "utf8")
 assert.ok(card.includes("OAuthLoginButton"))
 assert.doesNotMatch(card, /EmailAuth|type="password"|회원가입/)
 assert.ok(readFileSync("components/app-bottom-nav.tsx", "utf8").includes('prefetch={item.section === "profile" ? false'))
-console.log("Profile destination for all user states, private reads, Google-only UI and booking onboarding callbacks passed.")
+console.log("Profile destination for all user states, private reads, Google·Kakao UI and booking onboarding callbacks passed.")

@@ -2,7 +2,7 @@
 
 기준일: 2026-10-08. 로컬 회귀 검사, 타입/빌드, Worker 검사, 원격 DB 검사는 서로 다른 검증 단계입니다. 아래 명령은 저장소 루트에서 실행합니다.
 
-## 로컬 회귀 검사 21개
+## 로컬 회귀 검사 23개
 
 의존성을 `pnpm install --frozen-lockfile`로 설치합니다. 아래 PowerShell 목록은 API·UI 이벤트·입력·보안·메타데이터 회귀를 실행하며 실패한 검사에서 중단합니다. 실행 중인 웹 서버나 운영 계정은 필요하지 않습니다.
 
@@ -15,7 +15,7 @@ $arteRegressionTests = @(
   'test-arte-member-approval', 'test-arte-member-ui',
   'test-reservation-actions', 'test-reservation-actions-ui', 'test-booking-ui',
   'test-support-inquiries', 'test-support-ui', 'test-navigation-performance',
-  'test-fan-experience-provider'
+  'test-fan-experience-provider', 'test-admin-review-delete', 'test-oauth-providers'
 )
 foreach ($arteTest in $arteRegressionTests) {
   node "scripts/$arteTest.mjs"

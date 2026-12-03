@@ -24,7 +24,7 @@ export default async function ProfileSetupPage({ searchParams }: { searchParams:
           <p className="pt-1 text-base leading-6 text-gray-600">이전 공연 예약을 찾아 내 티켓에 연결해 드려요. 본인의 이름과 학번을 입력해주세요.</p>
         </CardHeader>
         <CardContent>
-          <p className="mb-6 break-all text-sm text-gray-500">로그인한 이메일: {user.email}</p>
+          <p className="mb-6 break-all text-sm text-gray-500">로그인 계정: {user.email ?? "소셜 계정"}</p>
           <ProfileForm initialUsername={profile?.username ?? defaultUsername(user.email)} initialDisplayName={profile?.display_name ?? ""} initialStudentId={profile?.student_id ?? ""} initialContactNumber={profile?.contact_number ?? ""} nextPath={nextPath} />
         </CardContent>
       </Card>

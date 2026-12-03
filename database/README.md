@@ -23,6 +23,23 @@
 
 이 표는 당시 적용 결과를 문서화한 것이며 실행기가 아닙니다. 실제 환경의 적용 여부는 원격 `supabase_migrations.schema_migrations`에서 확인합니다.
 
+## 2026-12-03 적용 이력
+
+| 원격 버전 / 이름 | 검토용 소스 | 내용 |
+| --- | --- | --- |
+| `20261203023739 / admin_review_deletion` | [admin-review-deletion.sql](changes/admin-review-deletion.sql) | service_role 전용 `admin_delete_review(p_admin_id, p_review_id)`. DB가 현재 `is_admin`을 행 잠금으로 재확인 |
+| `20261203023758 / archive_retired_tables_and_unified_reservations` | [archive-retired-tables-and-unified-reservations.sql](changes/archive-retired-tables-and-unified-reservations.sql) | `bookings`(0건)·`seat_status`(28건)·`"review-images"`(0건)·`presale_access_keys`(34건)와 코드 방식 RPC·트리거 함수를 `archive` 스키마로 이동(행 삭제 없음, API 역할 접근 차단). 읽기 전용 통합 뷰 `public.all_reservations`(security_invoker, anon 불가) 추가 |
+| `20261203023814 / disable_graphql` | [disable-graphql.sql](changes/disable-graphql.sql) | 앱이 쓰지 않는 `pg_graphql` 확장 제거 → GraphQL 노출 경고 해소 |
+
+| `20261203030317 / storage_review_media_hardening` | [storage-review-media-hardening.sql](changes/storage-review-media-hardening.sql) | `review-images` 버킷의 공개 업로드/목록 정책 제거(업로드는 서버 `/api/reviews/media`만), 버킷 10MB·이미지/영상 MIME 제한. 공개 URL 조회는 유지 |
+| `20261203030404 / retire_unused_functions_and_admin_count` | [retire-unused-functions-and-admin-count.sql](changes/retire-unused-functions-and-admin-count.sql) | 미사용 `update_profile`(SECURITY DEFINER)·비밀번호 리뷰 RPC 2개를 `archive`로 이동, 트리거 함수 `search_path` 고정, 관리자 사용자 목록 예매 수에 이전 티켓 포함 |
+| `20261203031207 / archive_email_status_rpc` | [archive-email-status-rpc.sql](changes/archive-email-status-rpc.sql) | 이메일 가입 비활성화에 따라 `get_user_email_status` 보관 |
+| `20261203031407 / booking_index_cleanup` | [booking-index-cleanup.sql](changes/booking-index-cleanup.sql) | 예약 테이블의 스캔 0회 단일 열 인덱스 13개 제거, 이전 예약 연결용 부분 인덱스 4개 추가 |
+
+적용 후 [검사 SQL](tests/admin-review-deletion-and-archive.sql)과 예매·중복 좌석 거부·취소·연결·XP·관리자 목록 흐름을 롤백 트랜잭션으로 실행해 통과했습니다(통합 뷰 522행 = 네 예약 출처 합계, 임의 로그인 사용자는 0행, anon 접근 거부). 리뷰 8건·예약 522건은 변경되지 않았습니다. `types/database.generated.ts`를 재생성했습니다.
+
+Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 동의가 선택이어도 가입되도록 `email_optional`을 켰습니다. Redirect URLs에 운영 Sites·Vercel 도메인 3개와 로컬 테스트용 `http://localhost:3000/auth/callback`을 등록했고 Site URL은 로컬 테스트용 기본값으로 유지합니다. 유출 비밀번호 보호(HIBP)는 Pro 플랜 전용이라 켤 수 없었습니다. 대신 앱이 쓰지 않는 **Email provider를 비활성화**했습니다(당시 비밀번호 사용자 0명, 계정 2개 모두 Google). 비밀번호 로그인 자체가 불가능하므로 이 경고는 실질적 위험이 없지만 Advisor 항목은 플랜 업그레이드 전까지 남을 수 있습니다. 공연별 예약 테이블의 단일 테이블 통합은 별도 작업입니다.
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.

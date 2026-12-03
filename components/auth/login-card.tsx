@@ -3,7 +3,7 @@ import { ShieldCheck } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import OAuthLoginButton from "@/components/auth/oauth-login-button"
 
-// Reuse the existing Google-only login UI inside the profile destination.
+// Shared Google/Kakao login UI used by /login and the profile destination.
 export default function LoginCard({ next, error }: { next: string; error?: string }) {
   return (
     <Card className="mx-auto mt-6 max-w-md border-gray-200 bg-white shadow-sm sm:mt-10">

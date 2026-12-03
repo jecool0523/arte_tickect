@@ -10,7 +10,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | --- | --- |
 | `app/page.tsx`, `components/home-screen.tsx` | 홈 공연·동아리 소개와 내 예약 내역 입구 |
 | `app/performances/`, `app/club/` | 공연 목록·상세, 동아리 소개 |
-| `app/login/`, `app/auth/callback/route.ts` | Google OAuth, PKCE 코드 교환, 안전한 내부 복귀 경로 |
+| `app/login/`, `app/auth/callback/route.ts` | Google·카카오 OAuth, PKCE 코드 교환, 안전한 내부 복귀 경로 |
 | `app/profile/`, `components/auth/` | 프로필 등록·안내 팝업·XP·부원 확인·본인 예약·문의 |
 | `app/admin/`, `app/api/admin/` | 공연·사용자·예약·승인·문의 관리 |
 | `components/booking-draft-provider.tsx`, `lib/booking-draft.ts` | 공연별 예매 초안과 sessionStorage 호환 |
@@ -36,7 +36,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 
 `FanExperienceProvider`는 로그인 계정이 바뀔 때만 초기화합니다. 경로마다 방문 적립 POST를 보내지 않으며, 한국 날짜별 첫 방문은 POST, 같은 날 활동 갱신·탭 복귀는 본인 전용 GET을 사용합니다. 실패 시 분 단위 타이머는 오류 복구가 필요할 때만 재시도합니다.
 
-`/profile`은 항상 직접 열립니다. 미로그인은 Google 로그인 카드, 미등록은 아이디·이름·학번·연락처 폼, 완료 계정은 프로필 기능을 렌더링합니다. 예매 중 미등록 사용자는 등록·필요한 부원 확인을 거쳐 원래 예매로 돌아옵니다. `/account`는 호환용 경로입니다.
+`/profile`은 항상 직접 열립니다. 미로그인은 Google·카카오 로그인 카드, 미등록은 아이디·이름·학번·연락처 폼, 완료 계정은 프로필 기능을 렌더링합니다. 예매 중 미등록 사용자는 등록·필요한 부원 확인을 거쳐 원래 예매로 돌아옵니다. `/account`는 호환용 경로입니다.
 
 계정의 기준은 이메일·이름·학번이 아니라 Supabase 사용자 UUID입니다. 서버 `getUser()`로 검증한 ID만 RPC에 넘깁니다. 수동 프로필 정보로 이전 미연결 예약을 찾는 기능은 본인 인증이 아니며 다른 소유자를 바꾸지 않습니다. [로그인 구조](login-db-structure.md), [프로필 동기화](profile-onboarding.md).
 
@@ -60,7 +60,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | 라우트 | 메서드 | 역할 |
 | --- | --- | --- |
 | `/api/booking-period/[musicalId]` | GET | 기간·계정별 선예매 안내 |
-| `/api/seats/[musicalId]` | GET | 예약 좌석·통계 |
+| `/api/seats/[musicalId]` | GET | 예약 좌석·통계(단일 쿼리) |
 | `/api/bookings/[musicalId]` | POST | 새 예약. 목록 GET은 410 |
 | `/api/profile` | PATCH | 본인 프로필 저장·예약 연결 |
 | `/api/account/delete` | DELETE | 본인 확인 후 계정 탈퇴 |
@@ -74,10 +74,11 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | `/api/admin/users/admin-status`, `/api/admin/users/presale-status` | PATCH | 권한 부여·해제 |
 | `/api/admin/member-requests` | GET/PATCH | 관리자 승인 목록 / 승인·거절 |
 | `/api/admin/inquiries` | GET/PATCH | 관리자 문의 목록 / 일회성 답변 |
-| `/api/reviews`, `/api/reviews/[reviewId]`, `/api/reviews/media` | GET/POST, DELETE, POST | 리뷰·삭제 토큰·이미지 업로드 |
+| `/api/reviews`, `/api/reviews/[reviewId]`, `/api/reviews/media` | GET/POST, DELETE, POST | 리뷰·삭제 토큰·이미지 업로드(Storage 쓰기는 서버만) |
+| `/api/admin/reviews` | DELETE | 관리자 리뷰 삭제. 세션·관리자·출처 확인 후 `admin_delete_review` |
 | `/api/presale-keys/validate` | POST | 종료된 코드 방식, 410 |
 
-리뷰 생성 경로는 로그인/비로그인 호환을 구분하며 로그인 리뷰만 계정 XP에 반영합니다. 레거시 공개 이름·학번 예약 조회 API는 비활성화되어 있습니다. 관리자 리뷰 삭제의 미구현 RPC 경로를 정상 기능으로 오해하지 않습니다.
+리뷰 생성 경로는 로그인/비로그인 호환을 구분하며 로그인 리뷰만 계정 XP에 반영합니다. 레거시 공개 이름·학번 예약 조회 API는 비활성화되어 있습니다. 관리자는 리뷰 화면에서 토큰 없이 삭제할 수 있으며 DB가 관리자 권한을 다시 확인합니다. 루트 `/api/seats`와 이메일 인증 API(`/api/auth/*`)는 2026-12-03에 제거했습니다.
 
 본인 티켓은 `/profile/bookings/[sourceId]/[bookingId]`에서 세션과 소유권으로 확인합니다. 별도 `/tickets/[shareToken]` 공유 경로는 HMAC·유효기간 검사 모델로 유지합니다. 두 접근 모델을 혼동하지 않습니다.
 

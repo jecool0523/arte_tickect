@@ -50,6 +50,7 @@ for (const [pathname, expected, method = "GET"] of cases) {
   }
   if (pathname === "/profile" || pathname === "/login") {
     assert.ok(body.includes("Google로 계속하기"), `${pathname}: Google login preserved`)
+    assert.ok(body.includes("카카오로 계속하기"), `${pathname}: Kakao login offered`)
     assert.ok(!body.includes("이메일로 로그인"), `${pathname}: no email login`)
     assert.ok(!body.includes("이메일로 회원가입"), `${pathname}: no email signup`)
   }

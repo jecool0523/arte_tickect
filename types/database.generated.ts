@@ -1,4 +1,4 @@
-// Generated from the live Supabase public schema on 2026-10-08 after profile_admin_inquiries.
+// Generated from the live Supabase public schema on 2026-12-03 after retire_unused_functions_and_admin_count.
 export type Json =
   | string
   | number
@@ -102,39 +102,6 @@ export type Database = {
         }
         Relationships: []
       }
-      bookings: {
-        Row: {
-          booking_date: string | null
-          id: number
-          name: string
-          seat_grade: string
-          selected_seats: string[]
-          special_request: string | null
-          status: string | null
-          student_id: string
-        }
-        Insert: {
-          booking_date?: string | null
-          id?: number
-          name: string
-          seat_grade: string
-          selected_seats: string[]
-          special_request?: string | null
-          status?: string | null
-          student_id: string
-        }
-        Update: {
-          booking_date?: string | null
-          id?: number
-          name?: string
-          seat_grade?: string
-          selected_seats?: string[]
-          special_request?: string | null
-          status?: string | null
-          student_id?: string
-        }
-        Relationships: []
-      }
       dead_poets_society_bookings: {
         Row: {
           booking_date: string
@@ -205,51 +172,6 @@ export type Database = {
             referencedColumns: ["musical_name"]
           },
         ]
-      }
-      presale_access_keys: {
-        Row: {
-          created_at: string
-          ends_at: string | null
-          id: number
-          is_active: boolean
-          key_hash: string
-          label: string | null
-          max_seats_per_booking: number | null
-          max_uses: number | null
-          musical_id: string
-          starts_at: string | null
-          updated_at: string
-          used_count: number
-        }
-        Insert: {
-          created_at?: string
-          ends_at?: string | null
-          id?: number
-          is_active?: boolean
-          key_hash: string
-          label?: string | null
-          max_seats_per_booking?: number | null
-          max_uses?: number | null
-          musical_id: string
-          starts_at?: string | null
-          updated_at?: string
-          used_count?: number
-        }
-        Update: {
-          created_at?: string
-          ends_at?: string | null
-          id?: number
-          is_active?: boolean
-          key_hash?: string
-          label?: string | null
-          max_seats_per_booking?: number | null
-          max_uses?: number | null
-          musical_id?: string
-          starts_at?: string | null
-          updated_at?: string
-          used_count?: number
-        }
-        Relationships: []
       }
       profiles: {
         Row: {
@@ -338,21 +260,6 @@ export type Database = {
         }
         Relationships: []
       }
-      "review-images": {
-        Row: {
-          created_at: string
-          id: number
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-        }
-        Update: {
-          created_at?: string
-          id?: number
-        }
-        Relationships: []
-      }
       reviews: {
         Row: {
           content: string
@@ -394,47 +301,6 @@ export type Database = {
           user_name?: string
         }
         Relationships: []
-      }
-      seat_status: {
-        Row: {
-          booking_id: number | null
-          created_at: string | null
-          floor: string
-          id: number
-          reserved_at: string | null
-          seat_grade: string
-          seat_id: string
-          status: string | null
-        }
-        Insert: {
-          booking_id?: number | null
-          created_at?: string | null
-          floor: string
-          id?: number
-          reserved_at?: string | null
-          seat_grade: string
-          seat_id: string
-          status?: string | null
-        }
-        Update: {
-          booking_id?: number | null
-          created_at?: string | null
-          floor?: string
-          id?: number
-          reserved_at?: string | null
-          seat_grade?: string
-          seat_id?: string
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "seat_status_booking_id_fkey"
-            columns: ["booking_id"]
-            isOneToOne: false
-            referencedRelation: "bookings"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       toctoc_bookings: {
         Row: {
@@ -483,9 +349,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      all_reservations: {
+        Row: {
+          booking_date: string | null
+          booking_id: number | null
+          is_presale: boolean | null
+          name: string | null
+          seat_grade: string | null
+          selected_seats: string[] | null
+          source_id: string | null
+          status: string | null
+          student_id: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      admin_delete_review: {
+        Args: { p_admin_id: string; p_review_id: number }
+        Returns: Json
+      }
       admin_get_all_users: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string }
         Returns: Json
@@ -520,10 +404,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      consume_presale_access_key: {
-        Args: { p_key: string; p_musical_id: string }
-        Returns: boolean
-      }
       create_account_review: {
         Args: {
           p_content: string
@@ -544,17 +424,6 @@ export type Database = {
           user_name: string
         }[]
       }
-      create_presale_access_key: {
-        Args: {
-          p_ends_at?: string
-          p_key: string
-          p_label?: string
-          p_max_uses?: number
-          p_musical_id: string
-          p_starts_at?: string
-        }
-        Returns: number
-      }
       create_review: {
         Args: {
           p_content: string
@@ -574,30 +443,7 @@ export type Database = {
           user_name: string
         }[]
       }
-      create_review_with_password_legacy: {
-        Args: {
-          p_content: string
-          p_image_url?: string
-          p_musical_id: string
-          p_password: string
-          p_rating: number
-          p_user_name: string
-        }
-        Returns: {
-          content: string
-          created_at: string
-          id: number
-          image_url: string
-          musical_id: string
-          rating: number
-          user_name: string
-        }[]
-      }
       delete_account: { Args: { p_user_id: string }; Returns: Json }
-      delete_review_with_password: {
-        Args: { p_password: string; p_review_id: number }
-        Returns: boolean
-      }
       delete_review_with_token: {
         Args: { p_deletion_token: string; p_review_id: number }
         Returns: boolean
@@ -608,11 +454,6 @@ export type Database = {
         Returns: Json
       }
       get_arte_membership_state: { Args: { p_user_id: string }; Returns: Json }
-      get_presale_access_key_seat_limit: {
-        Args: { p_key: string; p_musical_id: string }
-        Returns: number
-      }
-      get_user_email_status: { Args: { p_user_id: string }; Returns: Json }
       is_current_user_admin: { Args: never; Returns: boolean }
       list_arte_admin_requests: { Args: { p_admin_id: string }; Returns: Json }
       list_support_inquiries: {
@@ -620,10 +461,6 @@ export type Database = {
         Returns: Json
       }
       record_account_fan_visit: { Args: { p_user_id: string }; Returns: Json }
-      release_presale_access_key: {
-        Args: { p_key: string; p_musical_id: string }
-        Returns: boolean
-      }
       reply_support_inquiry: {
         Args: { p_admin_id: string; p_inquiry_id: string; p_reply: string }
         Returns: Json
@@ -676,19 +513,6 @@ export type Database = {
         Returns: Json
       }
       sync_legacy_bookings: { Args: { p_user_id: string }; Returns: Json }
-      update_profile: {
-        Args: {
-          p_avatar_url?: string
-          p_display_name?: string
-          p_student_id?: string
-          p_user_id: string
-        }
-        Returns: Json
-      }
-      validate_presale_access_key: {
-        Args: { p_key: string; p_musical_id: string }
-        Returns: boolean
-      }
     }
     Enums: {
       [_ in never]: never

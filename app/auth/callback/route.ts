@@ -28,11 +28,12 @@ export async function GET(request: NextRequest) {
     const supabase = await createAuthServerClient()
     const { error, data } = await supabase.auth.exchangeCodeForSession(code)
     if (!error && data.user) {
-      // 프로필 메타데이터 동기화 (아바타, 이름)
-      await syncProfileFromAuth(data.user.id)
-
-      const { data: profile } = await supabase.from("profiles")
-        .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", data.user.id).maybeSingle()
+      // Avatar sync (Google/Kakao metadata) and the profile read are independent; run them together.
+      const [, { data: profile }] = await Promise.all([
+        syncProfileFromAuth(data.user.id, data.user),
+        supabase.from("profiles")
+          .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", data.user.id).maybeSingle(),
+      ])
       if (!isProfileComplete(profile) && next.split(/[?#]/, 1)[0] !== "/profile") {
         const params = new URLSearchParams({ next })
         return redirectOnCallbackOrigin(`/profile/setup?${params}`)

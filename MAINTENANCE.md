@@ -33,7 +33,8 @@ Next 빌드와 타입 검사를 동시에 실행하지 않습니다. 회귀 스�
 
 | 증상 | 먼저 확인할 것 |
 | --- | --- |
-| OAuth `redirect_uri_mismatch` | Google에는 Supabase `/auth/v1/callback`, Supabase에는 앱 `/auth/callback` 등록 |
+| OAuth `redirect_uri_mismatch` | Google·Kakao에는 Supabase `/auth/v1/callback`, Supabase에는 앱 `/auth/callback` 등록 |
+| 카카오 KOE004 / KOE006 | Kakao Developers에서 카카오 로그인 활성화(KOE004) 및 Redirect URI 등록(KOE006) |
 | 로그인 후 다시 로그인 화면 | 현재 origin의 Redirect URL, 쿠키 전달·갱신, 서버 `getUser()` 검증 |
 | API 401/403 | 로그인, 프로필 완료, DB 권한, 예매 기간·부원 한도. 권한을 넓혀 우회하지 않음 |
 | API 409 | 좌석 충돌, 선예매 한도, 문의 재시도 키 변경, 이미 답변된 문의 등 응답 코드 |
@@ -50,4 +51,4 @@ GitHub 소스 동기화와 Sites 발행은 별개입니다. 문서만 수정할 
 
 ## 알려진 한계
 
-이름·학번 기반 이전 예약 연결은 낮은 보증 수준입니다. 기존 GraphQL 발견 가능 경고·유출 비밀번호 보호 설정 경고와 내부 테이블 정책 없음/미사용 인덱스 정보가 남아 있습니다. 모두 해결됐다고 간주하지 않습니다. 사용하지 않는 관리자 리뷰 삭제 경로의 RPC 불일치와 레거시 테이블 통합도 별도 작업입니다. [DB 구조 및 남은 항목](docs/database-structure.md).
+이름·학번 기반 이전 예약 연결은 낮은 보증 수준입니다. 2026-12-03에 관리자 리뷰 삭제 RPC, 레거시 테이블 archive 이동·통합 뷰 `all_reservations`, GraphQL 확장 제거, Email provider 비활성화를 적용했습니다([적용 이력](database/README.md#2026-12-03-적용-이력)). 유출 비밀번호 보호(HIBP)는 Pro 플랜 전용이라 경고가 남을 수 있으나 비밀번호 로그인이 꺼져 있습니다. 내부 테이블 정책 없음/미사용 인덱스 정보는 남아 있습니다. 공연별 예약 테이블을 단일 테이블로 합치는 작업은 별도입니다. 관리자 리뷰 삭제 UI는 앱 재배포 후 운영에 반영됩니다. [DB 구조 및 남은 항목](docs/database-structure.md).

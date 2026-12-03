@@ -27,7 +27,7 @@ export default function SyncProfileButton() {
       }
 
       if (data.synced) {
-        toast({ title: "동기화 완료", description: "Google 프로필 사진을 업데이트했어요. 입력한 이름·학번은 유지됩니다." })
+        toast({ title: "동기화 완료", description: "로그인 계정의 프로필 사진을 업데이트했어요. 입력한 이름·학번은 유지됩니다." })
         setLastSynced(new Date())
         router.refresh()
       } else {
@@ -49,7 +49,7 @@ export default function SyncProfileButton() {
         className="h-11 w-full gap-2 rounded-lg border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
       >
         <RefreshCw className={pending ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-        {pending ? "동기화 중..." : "Google 프로필 사진 동기화"}
+        {pending ? "동기화 중..." : "프로필 사진 동기화"}
       </Button>
 
       {lastSynced && (

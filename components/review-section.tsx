@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/components/auth/auth-provider"
+import { getSupabaseBrowserClient } from "@/lib/supabase"
 
 interface Review {
   id: number
@@ -52,6 +53,15 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const { user } = useAuth()
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return }
+    let active = true
+    // UI hint only; the admin API and DB recheck the role on every deletion.
+    void getSupabaseBrowserClient().rpc("is_current_user_admin").then(({ data }) => { if (active) setIsAdmin(data === true) })
+    return () => { active = false }
+  }, [user])
 
   const [form, setForm] = useState({
     name: "",
@@ -172,7 +182,20 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
   }
 
   const handleDelete = async (id: number) => {
-    const deletionToken = localStorage.getItem(`review-deletion-token:${id}`) || prompt("리뷰 작성 시 발급된 삭제 토큰을 입력하세요.")
+    const storedToken = localStorage.getItem(`review-deletion-token:${id}`)
+    if (isAdmin && !storedToken) {
+      if (!confirm("관리자 권한으로 이 리뷰를 삭제할까요? 삭제 후 되돌릴 수 없습니다.")) return
+      const response = await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId: id }) })
+      if (response.ok) {
+        toast({ title: "삭제 완료", description: "관리자 권한으로 리뷰를 삭제했습니다." })
+        fetchReviews()
+      } else {
+        const data = await response.json().catch(() => ({}))
+        alert(data.error || "리뷰 삭제에 실패했습니다.")
+      }
+      return
+    }
+    const deletionToken = storedToken || prompt("리뷰 작성 시 발급된 삭제 토큰을 입력하세요.")
     if (!deletionToken) return
     const secureResponse = await fetch(`/api/reviews/${id}`, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deletionToken }) })
     if (secureResponse.ok) {
@@ -182,28 +205,6 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
     } else {
       const data = await secureResponse.json().catch(() => ({}))
       alert(data.error || "리뷰 삭제에 실패했습니다.")
-    }
-    return
-    const inputPassword = prompt("등록할 때 입력한 비밀번호 4자리를 입력하세요.")
-    if (!inputPassword) {
-      alert("비밀번호를 입력해주세요.")
-      return
-    }
-
-    const response = await fetch(`/api/reviews/${id}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ password: inputPassword }),
-    })
-
-    if (response.ok) {
-      toast({ title: "삭제 완료", description: "리뷰가 삭제되었습니다." })
-      fetchReviews()
-    } else {
-      const data = await response.json().catch(() => ({}))
-      alert(data.error || "비밀번호가 일치하지 않습니다.")
     }
   }
 

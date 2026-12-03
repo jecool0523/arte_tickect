@@ -1,13 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Mail, ShieldAlert, Ticket, Trash2, UserRound } from "lucide-react"
+import { Mail, Ticket, Trash2, UserRound } from "lucide-react"
 import AccountPageShell from "@/components/auth/account-page-shell"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import LogoutButton from "@/components/auth/logout-button"
 import ProfileForm from "@/components/auth/profile-form"
 import AccountDeleteButton from "@/components/auth/account-delete-button"
-import ResendConfirmationButton from "@/components/auth/resend-confirmation-button"
 import SyncProfileButton from "@/components/auth/sync-profile-button"
 import LoginCard from "@/components/auth/login-card"
 import FanExperienceCard from "@/components/auth/fan-experience-card"
@@ -15,7 +14,6 @@ import ProfileGuide from "@/components/auth/profile-guide"
 import ArteMembershipCard from "@/components/auth/arte-membership-card"
 import SupportInquiries from "@/components/auth/support-inquiries"
 import { createAuthServerClient } from "@/lib/server/supabase-auth"
-import { createServerClient } from "@/lib/server/supabase-admin"
 import { defaultUsername, isProfileComplete } from "@/lib/profile"
 import { syncLegacyBookings } from "@/lib/server/profile-onboarding"
 import { getOwnedReservations } from "@/lib/server/reservations"
@@ -27,11 +25,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic"
 
-async function getEmailStatus(userId: string) {
-  const supabase = createServerClient()
-  const { data, error } = await supabase.rpc("get_user_email_status", { p_user_id: userId }) as { data: { success: boolean; email_confirmed?: boolean; email_confirmed_at?: string | null; error?: string } | null; error: Error | null }
-  if (error || !data?.success) return { emailConfirmed: false, emailConfirmedAt: null }
-  return { emailConfirmed: data.email_confirmed ?? false, emailConfirmedAt: data.email_confirmed_at ?? null }
+function providerLabel(provider: unknown) {
+  return provider === "kakao" ? "카카오 계정" : provider === "google" ? "Google 계정" : "소셜 계정"
 }
 
 export default async function ProfilePage() {
@@ -59,7 +54,7 @@ export default async function ProfilePage() {
             <p className="pt-1 text-base leading-6 text-gray-600">이전 공연 예약을 찾아 내 티켓에 연결해 드려요. 본인의 이름과 학번을 입력해주세요.</p>
           </CardHeader>
           <CardContent>
-            <p className="mb-6 break-all text-sm text-gray-500">로그인한 이메일: {user.email}</p>
+            <p className="mb-6 break-all text-sm text-gray-500">로그인 계정: {user.email ?? providerLabel(user.app_metadata.provider)}</p>
             <ProfileForm initialUsername={profile?.username ?? defaultUsername(user.email)} initialDisplayName={profile?.display_name ?? ""} initialStudentId={profile?.student_id ?? ""} initialContactNumber={profile?.contact_number ?? ""} />
           </CardContent>
         </Card>
@@ -71,10 +66,7 @@ export default async function ProfilePage() {
   }
 
   const syncResult = await syncLegacyBookings(user.id)
-  const [emailStatus, { reservations: tickets, unavailable }] = await Promise.all([
-    getEmailStatus(user.id),
-    getOwnedReservations(supabase, user.id),
-  ])
+  const { reservations: tickets, unavailable } = await getOwnedReservations(supabase, user.id)
 
   const displayName = profile?.display_name ?? user.user_metadata.full_name ?? user.user_metadata.name ?? "아르떼 관객"
   const avatarUrl = profile?.avatar_url ?? user.user_metadata.avatar_url ?? user.user_metadata.picture
@@ -94,16 +86,12 @@ export default async function ProfilePage() {
           <div className="min-w-0 flex-1">
             <h2 className="break-words text-lg font-bold text-gray-900">{displayName}</h2>
             <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-all">{user.email}</span>
+              <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-all">{user.email ?? "이메일 정보 없음"}</span>
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-purple-100 px-2.5 py-1 font-medium text-purple-700">예매 {tickets.length}건</span>
-              <span className={emailStatus.emailConfirmed ? "text-gray-500" : "flex items-center gap-1 text-amber-700"}>
-                {!emailStatus.emailConfirmed && <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />}
-                {emailStatus.emailConfirmed ? "이메일 인증됨" : "이메일 미인증"}
-              </span>
+              <span className="text-gray-500">{providerLabel(user.app_metadata.provider)}로 로그인</span>
             </div>
-            {!emailStatus.emailConfirmed && <div className="mt-3"><ResendConfirmationButton /></div>}
           </div>
         </CardContent>
       </Card>

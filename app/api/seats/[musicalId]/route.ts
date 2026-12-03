@@ -20,45 +20,24 @@ const headers = {
 export async function GET(_request: Request, { params }: { params: Promise<{ musicalId: string }> }) {
   const { musicalId } = await params
   const tableName = getBookingTableName(musicalId)
-  const defaultUnavailableSeats = createEmptyUnavailableSeats()
 
   if (!tableName) {
     return NextResponse.json({ error: "존재하지 않는 공연 ID입니다." }, { status: 404, headers })
   }
 
   try {
-    const supabase = createServerClient()
-
-    const { error: tableError } = await supabase.from(tableName).select("id").limit(1)
-
-    if (tableError) {
-      const needsSetup = tableError.code === "42P01" || tableError.message.includes("does not exist")
-
-      return NextResponse.json(
-        {
-          success: true,
-          unavailableSeats: defaultUnavailableSeats,
-          statistics: EMPTY_SEAT_STATISTICS,
-          message: needsSetup
-            ? `${musicalId} booking table is not ready. Run the Supabase setup SQL first.`
-            : "Could not load seat status. All seats are shown as selectable.",
-          needsSetup,
-        },
-        { headers },
-      )
-    }
-
-    const { data: bookings, error } = await supabase
+    // One round trip: the same confirmed rows feed both the seat map and the statistics.
+    const { data: bookings, error } = await createServerClient()
       .from(tableName)
-      .select("selected_seats, seat_grade")
+      .select("selected_seats, seat_grade, student_id")
       .eq("status", "confirmed")
-      .order("booking_date", { ascending: false })
 
     if (error) {
+      console.error("Seat status query failed", { code: error.code })
       return NextResponse.json(
         {
           success: true,
-          unavailableSeats: defaultUnavailableSeats,
+          unavailableSeats: createEmptyUnavailableSeats(),
           statistics: EMPTY_SEAT_STATISTICS,
           message: "Could not load reserved seats. All seats are shown as selectable.",
         },
@@ -66,33 +45,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mus
       )
     }
 
-    const { data: stats } = await supabase
-      .from(tableName)
-      .select("id, selected_seats, student_id")
-      .eq("status", "confirmed")
-
-    const unavailableSeats = buildUnavailableSeats(bookings)
-    const statistics = summarizeBookings(stats)
-
     return NextResponse.json(
       {
         success: true,
-        unavailableSeats,
-        statistics,
-        message: bookings?.length
-          ? `${bookings.length} bookings loaded.`
-          : "No bookings yet. All seats are selectable.",
+        unavailableSeats: buildUnavailableSeats(bookings),
+        statistics: summarizeBookings(bookings),
+        message: bookings?.length ? `${bookings.length} bookings loaded.` : "No bookings yet. All seats are selectable.",
         timestamp: new Date().toISOString(),
       },
       { headers },
     )
-  } catch (error) {
-    console.error("Seat status load failed:", error)
-
+  } catch {
+    console.error("Seat status load failed")
     return NextResponse.json(
       {
         success: true,
-        unavailableSeats: defaultUnavailableSeats,
+        unavailableSeats: createEmptyUnavailableSeats(),
         statistics: EMPTY_SEAT_STATISTICS,
         message: "Server error while loading seat status. All seats are shown as selectable.",
       },
