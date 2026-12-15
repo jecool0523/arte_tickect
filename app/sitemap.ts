@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next"
-import { getAllMusicals } from "@/data/musicals"
+import { getPublishedMusicals } from "@/lib/server/performances"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic"
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://arte-tickecting.vercel.app"
   const lastModified = new Date()
 
@@ -18,17 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    ...getAllMusicals().map((musical) => ({
+    ...(await getPublishedMusicals()).map((musical) => ({
       url: `${baseUrl}/performances/${musical.id}`,
       lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    {
-      url: `${baseUrl}/club`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ]
 }

@@ -6,7 +6,7 @@ loadSiteEnvironment()
 checkSiteEnvironment()
 const base = "http://127.0.0.1:8799"
 const cases = [
-  ["/", 200], ["/performances", 200], ["/club", 200], ["/login", 200],
+  ["/", 200], ["/performances", 200], ["/club", 307], ["/login", 200],
   ["/profile", 200], ["/profile/setup", [200, 307]], ["/performances/rent/booking", 307],
   ["/profile/bookings", 200],
   ["/profile/inquiries", 200],
@@ -50,12 +50,12 @@ for (const [pathname, expected, method = "GET"] of cases) {
   }
   if (pathname === "/profile" || pathname === "/login") {
     assert.ok(body.includes("Google로 계속하기"), `${pathname}: Google login preserved`)
-    assert.ok(body.includes("카카오로 계속하기"), `${pathname}: Kakao login offered`)
+    assert.ok(!body.includes("카카오로 계속하기"), `${pathname}: Kakao login removed`)
     assert.ok(!body.includes("이메일로 로그인"), `${pathname}: no email login`)
     assert.ok(!body.includes("이메일로 회원가입"), `${pathname}: no email signup`)
   }
   if (pathname === "/") {
-    assert.match(body, /<h1[^>]*>아르떼<\/h1>/)
+    assert.match(body, /<h1[^>]*>(?:<img[^>]*>)?아르떼<\/h1>/)
     assert.ok(!body.includes("공연 검색"), "Removed home search field")
     assert.ok(body.includes("내 예약 내역 보기"), "Reservation history CTA")
     assert.ok(body.includes('href="/profile/bookings"'), "History destination")

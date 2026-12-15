@@ -52,6 +52,7 @@ export default function HomeSplash() {
 
   return (
     <div
+      id="home-splash"
       aria-hidden="true"
       className={styles.splash}
       onAnimationEnd={(event) => {

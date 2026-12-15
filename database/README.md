@@ -40,6 +40,10 @@
 
 Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 동의가 선택이어도 가입되도록 `email_optional`을 켰습니다. Redirect URLs에 운영 Sites·Vercel 도메인 3개와 로컬 테스트용 `http://localhost:3000/auth/callback`을 등록했고 Site URL은 로컬 테스트용 기본값으로 유지합니다. 유출 비밀번호 보호(HIBP)는 Pro 플랜 전용이라 켤 수 없었습니다. 대신 앱이 쓰지 않는 **Email provider를 비활성화**했습니다(당시 비밀번호 사용자 0명, 계정 2개 모두 Google). 비밀번호 로그인 자체가 불가능하므로 이 경고는 실질적 위험이 없지만 Advisor 항목은 플랜 업그레이드 전까지 남을 수 있습니다. 공연별 예약 테이블의 단일 테이블 통합은 별도 작업입니다.
 
+## 2026-12-15 추가 적용 이력
+
+- `20261215020052 / jekyll_and_hyde_catalog` ([검토 SQL](changes/jekyll-and-hyde-catalog.sql)): 지킬 앤 하이드를 `public.performance_settings`에 등록했습니다. 관리자 공연 정보 저장 RPC를 그대로 사용하며, 이 공연에는 예매 기간이 없습니다. 기존 세 공연의 예매 기간과 외래 키 보호는 유지합니다.
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.

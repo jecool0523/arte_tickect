@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import PerformanceList from "@/components/performance-list"
-import { getLiveMusicals } from "@/lib/server/performances"
+import { getPublishedMusicals } from "@/lib/server/performances"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 }
 
 export default async function PerformancesPage() {
-  return <PerformanceList musicals={await getLiveMusicals()} />
+  return <PerformanceList musicals={await getPublishedMusicals()} />
 }

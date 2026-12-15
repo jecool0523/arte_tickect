@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { isKnownMusicalId } from "@/lib/musical-config"
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 export const performanceDetailsSchema = z.object({
@@ -11,11 +12,14 @@ export const performanceDetailsSchema = z.object({
 }).strict()
 export type PerformanceDetails = z.infer<typeof performanceDetailsSchema>
 export const performanceSaveSchema = z.object({
-  musicalId: z.enum(["toctoc", "rent", "dead-poets-society"]),
+  musicalId: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   details: performanceDetailsSchema,
-  startTime: z.string().datetime({ offset: true }),
-  endTime: z.string().datetime({ offset: true }),
-}).strict().refine((v) => new Date(v.startTime) < new Date(v.endTime), "예매 종료는 시작 이후여야 합니다.")
+  startTime: z.string().datetime({ offset: true }).nullable(),
+  endTime: z.string().datetime({ offset: true }).nullable(),
+}).strict().refine(({ musicalId, startTime, endTime }) => {
+  if (!isKnownMusicalId(musicalId)) return startTime === null && endTime === null
+  return startTime !== null && endTime !== null && Date.parse(startTime) < Date.parse(endTime)
+}, "공연의 예매 기간을 확인해 주세요.")
 
 export function toKoreaDateTimeInput(iso: string) {
   if (!iso || Number.isNaN(Date.parse(iso))) return ""

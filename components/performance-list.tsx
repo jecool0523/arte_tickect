@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import AppBottomNav from "@/components/app-bottom-nav"
 import { Button } from "@/components/ui/button"
+import { getPosterThumbnail } from "@/lib/poster-thumbnail"
 import type { MusicalInfo } from "@/types/musical"
 
 export default function PerformanceList({ musicals }: { musicals: MusicalInfo[] }) {
@@ -26,16 +27,15 @@ export default function PerformanceList({ musicals }: { musicals: MusicalInfo[] 
             <Link
               key={musical.id}
               href={`/performances/${musical.id}`}
-              className="flex gap-4 rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md"
+              className="flex gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
             >
-              <div className="relative aspect-[620/877] w-24 shrink-0 overflow-hidden rounded-md bg-gray-100">
-                <Image src={musical.posterImage} alt={musical.title} fill unoptimized sizes="96px" className="object-contain" />
+              <div className="relative aspect-[620/877] w-28 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+                <Image src={getPosterThumbnail(musical.posterImage)} alt={musical.title} fill unoptimized sizes="112px" className="object-cover" />
               </div>
               <div className="min-w-0 py-1">
                 <p className="text-xs font-semibold text-purple-600">{musical.genre.replace(/[{}]/g, "")}</p>
                 <h2 className="mt-1 break-words font-bold text-gray-900">{musical.title}</h2>
                 <p className="mt-2 text-sm text-gray-500">{musical.date}</p>
-                <p className="mt-1 text-sm text-gray-500">{musical.venue}</p>
               </div>
             </Link>
           ))}

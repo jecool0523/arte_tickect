@@ -10,7 +10,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | --- | --- |
 | `app/page.tsx`, `components/home-screen.tsx` | 홈 공연·동아리 소개와 내 예약 내역 입구 |
 | `app/performances/`, `app/club/` | 공연 목록·상세, 동아리 소개 |
-| `app/login/`, `app/auth/callback/route.ts` | Google·카카오 OAuth, PKCE 코드 교환, 안전한 내부 복귀 경로 |
+| `app/login/`, `app/auth/callback/route.ts` | Google OAuth, PKCE 코드 교환, 안전한 내부 복귀 경로 |
 | `app/profile/`, `components/auth/` | 프로필 등록·안내 팝업·XP·부원 확인·본인 예약·문의 |
 | `app/admin/`, `app/api/admin/` | 공연·사용자·예약·승인·문의 관리 |
 | `components/booking-draft-provider.tsx`, `lib/booking-draft.ts` | 공연별 예매 초안과 sessionStorage 호환 |
@@ -36,7 +36,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 
 `FanExperienceProvider`는 로그인 계정이 바뀔 때만 초기화합니다. 경로마다 방문 적립 POST를 보내지 않으며, 한국 날짜별 첫 방문은 POST, 같은 날 활동 갱신·탭 복귀는 본인 전용 GET을 사용합니다. 실패 시 분 단위 타이머는 오류 복구가 필요할 때만 재시도합니다.
 
-`/profile`은 항상 직접 열립니다. 미로그인은 Google·카카오 로그인 카드, 미등록은 아이디·이름·학번·연락처 폼, 완료 계정은 프로필 기능을 렌더링합니다. 예매 중 미등록 사용자는 등록·필요한 부원 확인을 거쳐 원래 예매로 돌아옵니다. `/account`는 호환용 경로입니다.
+`/profile`은 항상 직접 열립니다. 미로그인은 Google 로그인 카드, 미등록은 아이디·이름·학번·연락처 폼, 완료 계정은 프로필 기능을 렌더링합니다. 예매 중 미등록 사용자는 등록·필요한 부원 확인을 거쳐 원래 예매로 돌아옵니다. `/account`는 호환용 경로입니다.
 
 계정의 기준은 이메일·이름·학번이 아니라 Supabase 사용자 UUID입니다. 서버 `getUser()`로 검증한 ID만 RPC에 넘깁니다. 수동 프로필 정보로 이전 미연결 예약을 찾는 기능은 본인 인증이 아니며 다른 소유자를 바꾸지 않습니다. [로그인 구조](login-db-structure.md), [프로필 동기화](profile-onboarding.md).
 

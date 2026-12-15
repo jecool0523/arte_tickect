@@ -6,10 +6,11 @@ import SeatSelectionWindow from "@/components/seat-selection-window"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { useToast } from "@/hooks/use-toast"
 import { createEmptyUnavailableSeats } from "@/lib/musical-config"
+import type { SeatViewLayout } from "@/lib/seat-view"
 import type { MusicalInfo } from "@/types/musical"
 import { MAX_BOOKING_SEATS } from "@/lib/security/validation"
 
-export default function SeatSelectionRoutePage({ musical }: { musical: MusicalInfo }) {
+export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { musical: MusicalInfo; seatViewLayout?: SeatViewLayout }) {
   const router = useRouter()
   const { toast } = useToast()
   const { hydrated, getDraft, updateDraft } = useBookingDrafts()
@@ -140,6 +141,7 @@ export default function SeatSelectionRoutePage({ musical }: { musical: MusicalIn
       onBack={() => router.push(`/performances/${musical.id}/booking`)}
       onConfirm={handleConfirm}
       musicalTitle={musical.title}
+      seatViewLayout={seatViewLayout}
     />
   )
 }

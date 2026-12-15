@@ -1,6 +1,6 @@
 # 로그인·계정 DB 구조
 
-기준일: 2026-12-03. Google·카카오 OAuth를 제공합니다. 학교 이메일 도메인 제한이나 이메일·비밀번호 가입/로그인은 없습니다(Supabase Email provider 비활성화). 카카오 계정은 이메일 동의를 거부하면 이메일이 없을 수 있으며 화면은 이를 처리합니다. 이 문서는 현재 계정 흐름이며 이전 준비 기록은 [OAuth 준비 보고서](oauth-readiness.md)에 남겨 둡니다.
+앱은 Google OAuth 로그인만 제공합니다. 학교 이메일 도메인 제한이나 이메일·비밀번호 가입/로그인은 없습니다(Supabase Email provider 비활성화). 카카오 로그인 시작 버튼은 제거했으며, 기존 계정·세션이나 Supabase의 공급자 설정은 변경하지 않았습니다. 이 문서는 현재 계정 흐름이며 이전 준비 기록은 [OAuth 준비 보고서](oauth-readiness.md)에 남겨 둡니다.
 
 ## 계정과 서비스 데이터
 
@@ -20,7 +20,7 @@ Supabase 사용자 UUID를 기준으로 프로필과 새 예약·리뷰·문의�
 
 ## 로그인부터 프로필까지
 
-1. 로그인 버튼이 `signInWithOAuth({ provider: 'google' | 'kakao' })`를 호출합니다.
+1. 로그인 버튼이 `signInWithOAuth({ provider: 'google' })`를 호출합니다.
 2. 공급자 인증 결과는 Supabase `/auth/v1/callback`으로 전달됩니다.
 3. Supabase가 앱 `/auth/callback?code=...`으로 돌려보냅니다.
 4. 앱 `exchangeCodeForSession`이 PKCE 일회용 코드를 교환하고 쿠키 세션을 설정합니다.

@@ -2,11 +2,13 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { ArrowLeft, User } from "lucide-react"
 import AppBottomNav from "@/components/app-bottom-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import ReviewSection from "@/components/review-section"
+import { isKnownMusicalId } from "@/lib/musical-config"
 import type { MusicalInfo } from "@/types/musical"
 
 interface MusicalDetailProps {
@@ -14,6 +16,7 @@ interface MusicalDetailProps {
   onNavigateBack: () => void
   onNavigateToBooking: () => void
   isCheckingBookingPeriod?: boolean
+  seatViewHref?: string
 }
 
 const tabs = ["공연정보", "캐스트", "기대평/관람후기"] as const
@@ -24,10 +27,12 @@ export default function MusicalDetail({
   onNavigateBack,
   onNavigateToBooking,
   isCheckingBookingPeriod = false,
+  seatViewHref,
 }: MusicalDetailProps) {
+  const hasBooking = isKnownMusicalId(musicalInfo.id)
   const [activeTab, setActiveTab] = useState<DetailTab>("공연정보")
 
-  const renderCastList = () => (
+  const renderCastList = () => musicalInfo.cast.length ? (
     <div className="space-y-6">
       <div className="-mx-5 flex items-center space-x-4 overflow-x-auto px-5 pb-2">
         {musicalInfo.cast.map((castMember) => (
@@ -86,7 +91,7 @@ export default function MusicalDetail({
         ))}
       </div>
     </div>
-  )
+  ) : <p className="text-sm text-gray-600 dark:text-gray-300">배역별 캐스트 정보는 아직 공개되지 않았습니다.</p>
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white dark:bg-gray-900">
@@ -100,8 +105,8 @@ export default function MusicalDetail({
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto pb-6">
-        <div className="relative">
-          <div className="relative h-80 w-full overflow-hidden bg-gray-200">
+        <div className="relative mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-5">
+          <div className="relative h-80 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
             <Image src={musicalInfo.posterImage || "/placeholder.svg"} alt={musicalInfo.title} fill className="object-cover" />
           </div>
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
@@ -127,7 +132,7 @@ export default function MusicalDetail({
           </div>
 
           <div className="mt-6 flex space-x-2">
-            {tabs.map((tab) => (
+            {tabs.filter((tab) => hasBooking || tab !== "기대평/관람후기").map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -170,7 +175,7 @@ export default function MusicalDetail({
             </div>
           )}
 
-          {activeTab === "기대평/관람후기" && (
+          {hasBooking && activeTab === "기대평/관람후기" && (
             <div>
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">기대평/관람후기</h3>
               <ReviewSection key={musicalInfo.id} musicalId={musicalInfo.id} />
@@ -180,13 +185,18 @@ export default function MusicalDetail({
       </main>
 
       <footer className="z-30 shrink-0 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-gray-700 dark:bg-gray-900">
-        <div className="px-4 pb-2 pt-3">
+        <div className="flex gap-2 px-4 pb-2 pt-3">
+          {seatViewHref && (
+            <Button asChild variant="outline" className="h-12 shrink-0 rounded-lg">
+              <Link href={seatViewHref}>좌석 시야 보기</Link>
+            </Button>
+          )}
           <Button
             onClick={onNavigateToBooking}
-            disabled={isCheckingBookingPeriod}
-            className="h-12 w-full rounded-lg bg-purple-600 px-5 text-base font-bold tracking-wide text-white shadow-lg transition-colors duration-200 hover:bg-purple-700"
+            disabled={!hasBooking || isCheckingBookingPeriod}
+            className="h-12 min-w-0 flex-1 rounded-lg bg-purple-600 px-5 text-base font-bold tracking-wide text-white shadow-lg transition-colors duration-200 hover:bg-purple-700"
           >
-            {isCheckingBookingPeriod ? "예매 기간 확인 중..." : "예매하기"}
+            {!hasBooking ? "예매 일정 미정" : isCheckingBookingPeriod ? "예매 기간 확인 중..." : "예매하기"}
           </Button>
         </div>
 

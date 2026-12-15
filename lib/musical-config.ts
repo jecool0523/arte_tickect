@@ -43,7 +43,7 @@ export const EMPTY_SEAT_STATISTICS: SeatStatistics = {
 }
 
 export function isKnownMusicalId(musicalId: string): musicalId is MusicalId {
-  return musicalId in MUSICAL_DATABASE_CONFIG
+  return Object.prototype.hasOwnProperty.call(MUSICAL_DATABASE_CONFIG, musicalId)
 }
 
 export function getBookingTableName(musicalId: string): BookingTableName | null {

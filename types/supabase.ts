@@ -158,7 +158,7 @@ export type Database = {
         Args: { p_user_id: string; p_musical_id: string; p_user_name: string; p_deletion_token: string; p_content: string; p_rating: number; p_image_url: string | null }
         Returns: PublicReviewRow[]
       }
-      save_admin_performance: { Args: { p_musical_id: string; p_details: Json; p_start: string; p_end: string }; Returns: undefined }
+      save_admin_performance: { Args: { p_musical_id: string; p_details: Json; p_start: string | null; p_end: string | null }; Returns: undefined }
       book_musical_seats: {
         Args: {
           p_musical_id: string

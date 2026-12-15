@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link"
 import { Home, Loader2, Music2, Sparkles, UserRound } from "lucide-react"
+import { arteIntroUrl } from "@/lib/arte-intro"
 import { cn } from "@/lib/utils"
 
 type AppSection = "home" | "performances" | "club" | "profile"
@@ -9,7 +10,7 @@ type AppSection = "home" | "performances" | "club" | "profile"
 const navItems = [
   { href: "/", label: "홈", section: "home" as const, icon: Home },
   { href: "/performances", label: "공연", section: "performances" as const, icon: Music2 },
-  { href: "/club", label: "아르떼", section: "club" as const, icon: Sparkles },
+  { href: arteIntroUrl, label: "아르떼", section: "club" as const, icon: Sparkles },
   { href: "/profile", label: "프로필", section: "profile" as const, icon: UserRound },
 ]
 
@@ -40,7 +41,7 @@ export default function AppBottomNav({ active }: { active: AppSection }) {
           <Link
             key={item.href}
             href={item.href}
-            prefetch={item.section === "profile" ? false : undefined}
+            prefetch={item.section === "profile" || item.section === "club" ? false : undefined}
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "group relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 text-gray-400 transition-colors hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500",

@@ -101,5 +101,5 @@ assert.equal((await callback.GET(request("/performances/rent?stage=1#cast"))).he
 const card = readFileSync("components/auth/login-card.tsx", "utf8")
 assert.ok(card.includes("OAuthLoginButton"))
 assert.doesNotMatch(card, /EmailAuth|type="password"|회원가입/)
-assert.ok(readFileSync("components/app-bottom-nav.tsx", "utf8").includes('prefetch={item.section === "profile" ? false'))
-console.log("Profile destination for all user states, private reads, Google·Kakao UI and booking onboarding callbacks passed.")
+// The rendered profile prefetch policy is verified in test-navigation-performance.mjs.
+console.log("Profile destination for all user states, private reads, shared sign-in UI and booking onboarding callbacks passed.")

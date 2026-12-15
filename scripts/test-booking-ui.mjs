@@ -171,6 +171,44 @@ render(harness(), () => SeatRoute({ musical: { id: "rent", title: "fixture", sea
 await new Promise(setImmediate)
 assert.equal(navigation.at(-1),"/performances/rent/booking","Exhausted account returns to booking explanation")
 
+// Opening and closing a view must not use the booking selection callbacks.
+const viewLayout = { performanceId: "rent", version: "test-only-v1", venue: "테스트", setup: "무대 배치",
+  photos: [{ seatId: seat.id, date: "2026-12-14", alt: "무대 정면", observations: [] }], references: [] }
+const viewButtonName = `${seatMap.getSeatDisplayLabel(seat.id)} 시야 보기`
+const viewHarness = harness()
+const draftBeforeView = context.getDraft("rent"), clicksBeforeView = clicked.length
+const renderView = () => render(viewHarness, () => Window({ ...seatProps, seatViewLayout: viewLayout }))
+assert.ok(!nodes(render(seatHarness, () => Window(seatProps))).some(node => node.props?.["aria-label"] === viewButtonName))
+find(renderView(), node => node.props?.["aria-label"] === viewButtonName).props.onClick()
+const preview = find(renderView(), node => node.props?.layout === viewLayout && node.props?.seatId === seat.id)
+preview.props.onClose()
+assert.ok(!nodes(renderView()).some(node => node.props?.layout === viewLayout))
+assert.equal(context.getDraft("rent"), draftBeforeView)
+assert.equal(clicked.length, clicksBeforeView)
+
+const panel = load(path.join(root, "components/seat-view-panel.tsx")).default
+const panelHarness = harness()
+const renderPanel = seatId => render(panelHarness, () => panel({ layout: viewLayout, seatId }))
+assert.ok(nodes(renderPanel(seat.id)).some(node => text(node) === "해당 좌석 실사진"))
+find(renderPanel(seat.id), node => node.type === "UI:Button" && text(node) === "사진 확대").props.onClick()
+const zoomedImage = find(renderPanel(seat.id), node => node.props?.src?.endsWith("-full.webp"))
+assert.match(zoomedImage.props.className, /min-w-\[150%\]/)
+zoomedImage.props.onError()
+assert.ok(nodes(renderPanel(seat.id)).some(node => text(node) === "시야 사진을 불러오지 못했습니다."))
+find(renderPanel(seat.id), node => node.type === "UI:Button" && text(node) === "기본 크기로 보기").props.onClick()
+find(renderPanel(seat.id), node => node.props?.src?.endsWith("-preview.webp"))
+assert.ok(nodes(renderPanel("F1-VIP-R01-L02")).some(node => text(node) === "등록된 시야 사진 없음"))
+
+const Explorer = load(path.join(root, "components/seat-view-explorer.tsx")).default
+const explorerHarness = harness()
+const renderExplorer = () => render(explorerHarness, () => Explorer({ layout: viewLayout }))
+const mapSeat = find(renderExplorer(), node => node.props?.["aria-label"] === seatMap.getSeatDisplayLabel(seat.id))
+mapSeat.props.onClick()
+assert.ok(nodes(renderExplorer()).some(node => node.props?.layout === viewLayout && node.props?.seatId === seat.id))
+const floorSelect = find(renderExplorer(), node => node.type === "select" && node.props.id?.endsWith("-floor"))
+floorSelect.props.onChange({ target: { value: "2층" } })
+assert.ok(!nodes(renderExplorer()).some(node => node.props?.layout === viewLayout && node.props?.seatId === seat.id))
+
 const BookingComplete = load(path.join(root, "components/booking-complete-route-page.tsx")).default
 const completeHarness = harness()
 const renderCompletion = () => render(completeHarness, () => BookingComplete({ musical: { id: "rent" } }), false)

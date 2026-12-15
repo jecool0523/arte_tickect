@@ -53,4 +53,15 @@ const live = load("lib/server/performances.ts")
 assert.equal((await live.getLiveMusical("toctoc")).title,"수정한 공연명","Saved information is used by public pages and tickets")
 liveRows=[{musical_id:"toctoc",details:{title:"invalid incomplete data"}}]
 assert.notEqual((await live.getLiveMusical("toctoc")).title,"invalid incomplete data","Invalid overrides preserve the original show")
+assert.equal((await live.getLiveMusicals()).some(({ id }) => id === "jekyll-and-hyde"), false, "Catalog-only performance is absent without a database row")
+liveRows.push({ musical_id: "jekyll-and-hyde", details: { ...details, title: "DB 공연" } })
+assert.equal((await live.getLiveMusicals(true))[0].title, "DB 공연", "New performances come from the same settings table")
+rate={allowed:true}
+const catalog = { musicalId: "jekyll-and-hyde", details, startTime: null, endTime: null }
+assert.equal((await route.PATCH(request(catalog))).status,200)
+assert.equal(writes.at(-1).name,"save_admin_performance")
+assert.equal(writes.at(-1).args.p_start,null)
+assert.equal(writes.at(-1).args.p_end,null)
+assert.equal((await route.PATCH(request({...valid,musicalId:catalog.musicalId}))).status,400)
+assert.equal((await route.PATCH(request({...valid,startTime:null,endTime:null}))).status,400)
 console.log("Admin API auth, ordinary-user denial, schema validation, atomic session RPC, private cache, rate limits and Korea-time conversion passed.")

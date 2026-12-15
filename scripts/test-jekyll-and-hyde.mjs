@@ -1,0 +1,33 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+const base = process.argv[2] ?? "http://127.0.0.1:3117"
+const slug = "/performances/jekyll-and-hyde"
+const get = (path) => fetch(new URL(path, base), { redirect: "manual", signal: AbortSignal.timeout(15000) })
+const date = "2026년 12월 23일(수)"
+
+test("home and catalog cards show the new poster and date instead of venue", async () => {
+  for (const route of ["/", "/performances"]) {
+    const response = await get(route)
+    assert.equal(response.status, 200)
+    const card = (await response.text()).split(`href="${slug}"`)[1]?.split("</a>")[0]
+    assert.ok(card, `${route}: new show card is present`)
+    assert.ok(card.includes("지킬 앤 하이드"))
+    assert.ok(card.includes(date))
+    assert.ok(card.includes("/jekyll-and-hyde/poster-thumb.webp"))
+    assert.ok(!card.includes("신관 4층 대강당"))
+  }
+})
+
+test("show detail has the supplied venue and full poster without an active booking CTA", async () => {
+  const response = await get(slug)
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  for (const value of ["지킬 앤 하이드", date, "신관 4층 대강당", "/jekyll-and-hyde/poster.png", "예매 일정 미정"]) assert.ok(html.includes(value), value)
+  assert.match(html, /class="[^"]*rounded-2xl[^"]*"[^>]*>\s*<div[^>]*>\s*<img[^>]*class="object-cover"[^>]*src="\/jekyll-and-hyde\/poster.png"/)
+  for (const path of ["poster.png", "poster-thumb.webp"]) {
+    const asset = await get(`/jekyll-and-hyde/${path}`)
+    assert.equal(asset.status, 200)
+    assert.match(asset.headers.get("content-type"), /^image\/(png|webp)$/)
+  }
+})

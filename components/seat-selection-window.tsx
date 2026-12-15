@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, Check, MapPin, Maximize2, Minimize2, RotateCcw, Theater, X, ZoomIn, ZoomOut } from "lucide-react"
+import SeatViewDialog from "@/components/seat-view-dialog"
+import type { SeatViewLayout } from "@/lib/seat-view"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,6 +33,7 @@ interface SeatSelectionWindowProps {
   onBack: () => void
   onConfirm: () => void
   musicalTitle: string
+  seatViewLayout?: SeatViewLayout
 }
 
 type SeatStatus = "available" | "selected" | "unavailable"
@@ -49,7 +52,9 @@ export default function SeatSelectionWindow({
   onBack,
   onConfirm,
   musicalTitle,
+  seatViewLayout,
 }: SeatSelectionWindowProps) {
+  const [previewSeatId, setPreviewSeatId] = useState<string | null>(null)
   const [selectedFloor, setSelectedFloor] = useState<SeatFloor>(FLOOR_1)
   const [zoomLevel, setZoomLevel] = useState(0.7)
   const [isZoomMenuOpen, setIsZoomMenuOpen] = useState(false)
@@ -315,6 +320,12 @@ export default function SeatSelectionWindow({
                   >
                     {getSeatDisplayLabel(seatId)}<X className="h-3 w-3" aria-hidden="true" />
                   </button>
+                  {seatViewLayout && (
+                    <button type="button" aria-haspopup="dialog"
+                      aria-label={`${getSeatDisplayLabel(seatId)} 시야 보기`}
+                      className="min-h-8 rounded-r-full border-l border-white/40 px-2 hover:bg-purple-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
+                      onClick={() => setPreviewSeatId(seatId)}>시야 보기</button>
+                  )}
                 </Badge>
               ))}
             </div>
@@ -337,6 +348,9 @@ export default function SeatSelectionWindow({
         </div>
       </footer>
 
+      {seatViewLayout && previewSeatId && (
+        <SeatViewDialog layout={seatViewLayout} seatId={previewSeatId} onClose={() => setPreviewSeatId(null)} />
+      )}
       {isZoomMenuOpen && <div className="fixed inset-0 z-40" onClick={() => setIsZoomMenuOpen(false)} />}
     </div>
   )

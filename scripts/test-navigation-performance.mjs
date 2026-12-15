@@ -28,6 +28,7 @@ const linkMock = {
 }
 const Nav = load("components/app-bottom-nav.tsx", {
   "next/link": linkMock, "@/lib/utils": { cn: (...values) => values.filter(Boolean).join(" ") },
+  "@/lib/arte-intro": load("lib/arte-intro.ts", {}),
 }).default
 let html = renderToStaticMarkup(React.createElement(Nav, { active: "home" }))
 assert.equal((html.match(/<a /g) ?? []).length, 4)
@@ -46,7 +47,7 @@ pendingHref = null
 assert.doesNotMatch(renderToStaticMarkup(React.createElement(Nav, { active: "performances" })), /이동 중/)
 const loadingMocks = { "@/components/app-bottom-nav": { __esModule: true, default: Nav } }
 const LoadingShell = load("components/page-loading.tsx", loadingMocks).default
-for (const file of ["app/loading.tsx", "app/performances/loading.tsx", "app/club/loading.tsx"]) {
+for (const file of ["app/loading.tsx", "app/performances/loading.tsx"]) {
   const Loading = load(file, { "@/components/page-loading": { __esModule: true, default: LoadingShell } }).default
   const shell = renderToStaticMarkup(React.createElement(Loading))
   assert.match(shell, /aria-busy="true"/)
@@ -66,7 +67,9 @@ const cacheMock = {
   },
   revalidateTag(tag) { assert.equal(tag, cacheKeys[0]); cache.delete(tag) },
 }
-const settings = load("lib/performance-settings.ts", {})
+const settings = load("lib/performance-settings.ts", {
+  "@/lib/musical-config": load("lib/musical-config.ts", {}),
+})
 const defaults = [{ id: "toctoc", title: "Original" }]
 const live = load("lib/server/performances.ts", {
   "server-only": {}, "next/cache": cacheMock,

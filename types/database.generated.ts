@@ -149,25 +149,28 @@ export type Database = {
       }
       performance_settings: {
         Row: {
-          details: Json
+          booking_period_musical_id: string | null
+          details: NonNullable<Json>
           musical_id: string
           updated_at: string
         }
         Insert: {
-          details: Json
+          booking_period_musical_id?: never
+          details: NonNullable<Json>
           musical_id: string
           updated_at?: string
         }
         Update: {
-          details?: Json
+          booking_period_musical_id?: never
+          details?: NonNullable<Json>
           musical_id?: string
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "performance_settings_period_fkey"
-            columns: ["musical_id"]
-            isOneToOne: true
+            columns: ["booking_period_musical_id"]
+            isOneToOne: false
             referencedRelation: "arte_musical_application_period"
             referencedColumns: ["musical_name"]
           },
