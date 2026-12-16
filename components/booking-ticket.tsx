@@ -6,7 +6,7 @@ import { toPng } from "html-to-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/hooks/use-toast"
-import { getSeatDisplayLabel, getSeatRows, getSeatSectionsByFloor, parseSeatId } from "@/lib/seat-map"
+import { formatSeatGradeLabel, getSeatDisplayLabel, getSeatRows, getSeatSectionsByFloor, parseSeatId } from "@/lib/seat-map"
 import { cn } from "@/lib/utils"
 
 export interface BookingTicketData {
@@ -307,7 +307,7 @@ export default function BookingTicket({ ticket, variant = "list", shareToken, sh
           <div>
             <p className="text-[11px] font-bold uppercase text-gray-400">Seat</p>
             <p className="mt-1 text-lg font-black text-purple-700">
-              {ticket.seatGrade} {ticket.selectedSeats.length}매
+              {formatSeatGradeLabel(ticket.seatGrade)} {ticket.selectedSeats.length}매
             </p>
           </div>
         </div>

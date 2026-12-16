@@ -76,6 +76,13 @@ assert.equal((await booking.POST(new NextRequest("http://localhost/api/test?t=1"
 assert.equal(calls.length,0,"Blocked API attempts never reach booking RPC")
 const booked = await booking.POST(request(body,"POST"),params); assert.equal(booked.status,200)
 assert.equal(calls[0].args.p_user_id,"verified-user"); assert.equal((await booked.json()).presale,true)
+calls = []
+const mixedBody = { ...body, seatGrade: "VIP", selectedSeats: ["F1-VIP-R01-L01", "F1-R-R01-C01"] }
+const mixedBooked = await booking.POST(request(mixedBody, "POST"), params)
+assert.equal(mixedBooked.status, 200, "Mixed-grade seats are accepted")
+assert.equal(calls[0].args.p_seat_grade, "VIP,R석", "The server derives a canonical grade summary")
+assert.deepEqual(calls[0].args.p_selected_seats, mixedBody.selectedSeats)
+assert.equal((await booking.POST(request({ ...body, selectedSeats: ["F1-VIP-R01-L99"] }, "POST"), params)).status, 400, "Unknown seat map IDs are rejected")
 result = {success:false,code:"PRESALE_PERMISSION_REQUIRED",error:"권한 해제"}
 assert.equal((await booking.POST(request(body,"POST"),params)).status,403,"Atomic DB revocation overrides preflight")
 result = {success:false,code:"BOOKING_CLOSED"}

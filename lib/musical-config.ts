@@ -92,12 +92,18 @@ export function addUnavailableSeat(unavailableSeats: UnavailableSeats, seatId: s
   floorSeats[normalizedGrade] = gradeSeats
 }
 
+function seatGradeFromSeatId(seatId: string) {
+  const match = seatId.match(/^F[12]-(VIP|R|S)-/)
+  return match ? normalizeSeatGrade(match[1]) : null
+}
+
 export function buildUnavailableSeats(bookings: Pick<BookingRow, "seat_grade" | "selected_seats">[] | null | undefined) {
   const unavailableSeats = createEmptyUnavailableSeats()
 
   bookings?.forEach((booking) => {
     booking.selected_seats?.forEach((seatId) => {
-      addUnavailableSeat(unavailableSeats, seatId, booking.seat_grade)
+      // Mixed-grade bookings store a summary in seat_grade; each seat's own ID is authoritative.
+      addUnavailableSeat(unavailableSeats, seatId, seatGradeFromSeatId(seatId) ?? booking.seat_grade)
     })
   })
 

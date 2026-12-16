@@ -46,6 +46,10 @@ const mocks = {
     __esModule: true,
     default: props => React.createElement("div", { "data-oauth": "yes", "data-next": props.next, "data-referral": props.referralToken ?? "" }),
   },
+  "@/components/auth/apply-invite-button": {
+    __esModule: true,
+    default: props => React.createElement("div", { "data-apply-referral": props.token, "data-label": props.label ?? "" }),
+  },
   "@/components/ui/card": {
     Card: props => React.createElement("section", props, props.children),
     CardContent: props => React.createElement("div", props, props.children),
@@ -154,11 +158,13 @@ for (const [code, status] of [["EXHAUSTED", 409], ["NOT_FOUND", 404], ["FORBIDDE
   assert.equal((await statusRoute.PATCH(request("PATCH", `/api/admin/referral-links/${linkId}`, { isActive: true }), params(linkId))).status, status)
 }
 
+user = null
 referralInfo = { valid: true, label: "제시원", kind: "presale" }
 let joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "a".repeat(64) }) }))
 assert.match(joinHtml, /추천인 링크로 가입/)
 assert.match(joinHtml, /제시원님의 추천으로 가입합니다/)
 assert.match(joinHtml, /선예매 권한만/)
+assert.match(joinHtml, /초대 코드를 등록/)
 assert.match(joinHtml, /data-referral="a{64}"/)
 assert.equal(calls.at(-1).name, "get_arte_referral_link_info")
 referralInfo = { valid: true, label: "2026 부원", kind: "member" }
@@ -168,10 +174,23 @@ assert.match(joinHtml, /2026 부원님의 초대로 부원으로 가입합니다
 assert.match(joinHtml, /아르떼 부원으로 바로 승인/)
 assert.match(joinHtml, /공연 관리 권한과 선예매 무제한 권한/)
 assert.match(joinHtml, /data-referral="d{64}"/)
+user = { id: "existing-account" }
+referralInfo = { valid: true, label: "제시원", kind: "presale" }
+joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "e".repeat(64) }) }))
+assert.match(joinHtml, /지금 로그인한 계정이/)
+assert.match(joinHtml, /선예매 권한만/)
+assert.match(joinHtml, /data-apply-referral="e{64}"/)
+assert.doesNotMatch(joinHtml, /data-oauth/)
+referralInfo = { valid: true, label: "2026 부원", kind: "member" }
+joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "f".repeat(64) }) }))
+assert.match(joinHtml, /이미 로그인한 계정에는 부원 가입 링크를 적용할 수 없습니다/)
+assert.match(joinHtml, /프로필로 이동/)
+assert.doesNotMatch(joinHtml, /data-apply-referral/)
+user = null
 referralInfo = { valid: false, code: "EXHAUSTED" }
 joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "b".repeat(64) }) }))
 assert.match(joinHtml, /최대 가입 인원에 도달/)
 assert.doesNotMatch(joinHtml, /data-oauth/)
 referralInfo = { valid: false, code: "INACTIVE" }
 assert.match(renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "c".repeat(64) }) })), /비활성화된 추천인 링크/)
-console.log("Referral links: admin-only create/list/toggle, CSRF/validation/rate limits, join page valid/exhausted/inactive states passed.")
+console.log("Referral links: admin-only create/list/toggle, CSRF/validation/rate limits, join page new/existing/exhausted/inactive states passed.")

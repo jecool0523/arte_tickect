@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { isKnownMusicalId, normalizeSeatGrade } from "@/lib/musical-config"
+import { isKnownMusicalId } from "@/lib/musical-config"
 import { getSeatRows, SEAT_SECTIONS } from "@/lib/seat-map"
 
 export const MAX_BOOKING_SEATS = 10
@@ -18,7 +18,7 @@ export const bookingRequestSchema = z
   .object({
     name: trimmedString(1, 100),
     studentId: trimmedString(1, 20).regex(/^[A-Za-z0-9_-]+$/),
-    seatGrade: trimmedString(1, 10),
+    seatGrade: z.string().trim().max(40).optional(),
     selectedSeats: z.array(trimmedString(1, 40)).min(1).max(MAX_BOOKING_SEATS),
     specialRequest: z.string().trim().max(500).optional().default(""),
     turnstileToken: trimmedString(1, 4096).optional(),
@@ -29,15 +29,9 @@ export const bookingRequestSchema = z
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["selectedSeats"], message: "Duplicate seats are not allowed." })
     }
 
-    const normalizedGrade = normalizeSeatGrade(value.seatGrade)
-    if (!normalizedGrade) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["seatGrade"], message: "Unknown seat grade." })
-      return
-    }
-
     for (const seatId of value.selectedSeats) {
-      if (validSeats.get(seatId) !== normalizedGrade) {
-        context.addIssue({ code: z.ZodIssueCode.custom, path: ["selectedSeats"], message: "Seat does not match the seat map and grade." })
+      if (!validSeats.has(seatId)) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ["selectedSeats"], message: "Seat does not exist on the seat map." })
       }
     }
   })

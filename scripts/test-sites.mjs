@@ -20,6 +20,7 @@ const cases = [
   ["/api/profile/fan-experience", 401], ["/api/profile/fan-experience", 401, "POST"],
   ["/api/profile/arte-membership", 401], ["/api/profile/arte-membership", 401, "POST"],
   ["/api/profile/sponsorships", 401, "POST"],
+  ["/api/profile/referral", 401, "POST"],
   ["/api/admin/member-requests", 401], ["/api/admin/member-requests", 401, "PATCH"],
   ["/api/admin/sponsorships", 401], ["/api/admin/sponsorships", 401, "PATCH"],
   ["/api/reviews?musicalId=rent", 200], ["/api/seats/rent", 200],

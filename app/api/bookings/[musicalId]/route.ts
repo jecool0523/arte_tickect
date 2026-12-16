@@ -8,6 +8,7 @@ import { createTicketShareToken } from "@/lib/ticket-share-token"
 import { isKnownMusicalId } from "@/lib/musical-config"
 import { isProfileComplete } from "@/lib/profile"
 import { getBookingAccess } from "@/lib/server/booking-access"
+import { summarizeSeatGrades } from "@/lib/seat-map"
 import { verifyTurnstileToken } from "@/lib/server/turnstile"
 import { getSiteOrigin } from "@/lib/site-url"
 
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       p_musical_id: musicalId,
       p_name: body.name,
       p_student_id: body.studentId,
-      p_seat_grade: body.seatGrade,
+      p_seat_grade: summarizeSeatGrades(body.selectedSeats),
       p_selected_seats: body.selectedSeats,
       p_special_request: body.specialRequest || null,
       p_user_id: user.id,

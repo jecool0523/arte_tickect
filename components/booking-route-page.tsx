@@ -4,6 +4,7 @@ import type React from "react"
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { CircleAlert, Loader2 } from "lucide-react"
+import { summarizeSeatGrades } from "@/lib/seat-map"
 import BookingForm from "@/components/booking-form"
 import TurnstileWidget from "@/components/turnstile-widget"
 import SitePageShell from "@/components/site-page-shell"
@@ -130,6 +131,7 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
     try {
       if (isPresale && allowance && draft.selectedSeats.length > allowance.remaining)
         throw new Error(`선예매는 ${allowance.remaining}장까지 가능합니다. 좌석 선택을 수정해주세요.`)
+      const selectedSeatGrade = summarizeSeatGrades(draft.selectedSeats)
       const response = await fetch(`/api/bookings/${musical.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Cache-Control": "no-cache", "X-ARTE-Booking-Client": "web" },
@@ -137,7 +139,7 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
         body: JSON.stringify({
           name: draft.name,
           studentId: draft.studentId,
-          seatGrade: draft.seatGrade,
+          seatGrade: selectedSeatGrade,
           selectedSeats: draft.selectedSeats,
           specialRequest: draft.specialRequest,
           ...(turnstileToken ? { turnstileToken } : {}),
@@ -154,11 +156,14 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
         }
         if (response.status === 409 && Array.isArray(data.conflictSeats)) {
           const conflicts = new Set<string>(data.conflictSeats)
-          updateDraft(musical.id, (current) => ({
-            ...current,
-            selectedSeats: current.selectedSeats.filter((seat) => !conflicts.has(seat)),
-            seatGrade: current.selectedSeats.some((seat) => !conflicts.has(seat)) ? current.seatGrade : "",
-          }))
+          updateDraft(musical.id, (current) => {
+            const selectedSeats = current.selectedSeats.filter((seat) => !conflicts.has(seat))
+            return {
+              ...current,
+              selectedSeats,
+              seatGrade: summarizeSeatGrades(selectedSeats),
+            }
+          })
           toast({ title: "좌석 충돌", description: "이미 예매된 좌석을 선택에서 제외했습니다.", variant: "destructive" })
           router.push(`/performances/${musical.id}/booking/seats`)
           return
@@ -185,7 +190,7 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
           bookingDate: data.bookingDate,
           name: draft.name,
           studentId: draft.studentId,
-          seatGrade: draft.seatGrade,
+          seatGrade: selectedSeatGrade,
           selectedSeats: draft.selectedSeats,
           musicalTitle: musical.title,
           musicalDate: musical.date,

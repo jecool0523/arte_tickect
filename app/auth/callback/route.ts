@@ -36,15 +36,15 @@ export async function GET(request: NextRequest) {
         supabase.from("profiles")
           .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", data.user.id).maybeSingle(),
       ])
-      if (!isProfileComplete(profile)) {
-        // Referral links only apply to brand-new accounts before profile completion.
-        if (referralToken && /^[a-f0-9]{32,128}$/.test(referralToken)) {
-          const { data: redemption, error: referralError } = await createServerClient()
-            .rpc("redeem_arte_referral", { p_user_id: data.user.id, p_token: referralToken })
-          if (referralError || !redemption?.success) {
-            console.error("Referral redemption skipped", { code: referralError?.code ?? redemption?.code })
-          }
+      // Invite links apply to new accounts at sign-in and can also upgrade existing accounts.
+      if (referralToken && /^[a-f0-9]{32,128}$/.test(referralToken)) {
+        const { data: redemption, error: referralError } = await createServerClient()
+          .rpc("redeem_arte_referral", { p_user_id: data.user.id, p_token: referralToken })
+        if (referralError || !redemption?.success) {
+          console.error("Referral redemption skipped", { code: referralError?.code ?? redemption?.code })
         }
+      }
+      if (!isProfileComplete(profile)) {
         if (next.split(/[?#]/, 1)[0] !== "/profile") {
           const params = new URLSearchParams({ next })
           return redirectOnCallbackOrigin(`/profile/setup?${params}`)

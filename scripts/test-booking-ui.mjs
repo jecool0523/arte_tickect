@@ -106,6 +106,13 @@ assert.ok(nodes(tree).some(node => node.type === "BottomNav"), "Booking navigati
 
 const seat = { id: "F1-VIP-R01-L01", grade: "VIP", floor: "1층" }
 const seatMap = load(path.join(root, "lib/seat-map.ts"))
+assert.equal(seatMap.summarizeSeatGrades(["F1-VIP-R01-L01", "F1-R-R01-L01", "F2-S-R01-L01"]), "VIP,R석,S석")
+assert.equal(seatMap.formatSeatGradeLabel("VIP,R석,S석"), "VIP, R석, S석")
+const { buildUnavailableSeats } = load(path.join(root, "lib/musical-config.ts"))
+const mixedUnavailable = buildUnavailableSeats([{ seat_grade: "VIP,R석,S석", selected_seats: ["F1-VIP-R01-L01", "F1-R-R01-L01", "F2-S-R01-L01"] }])
+assert.deepEqual(mixedUnavailable["1층"].VIP, ["F1-VIP-R01-L01"])
+assert.deepEqual(mixedUnavailable["1층"].R석, ["F1-R-R01-L01"])
+assert.deepEqual(mixedUnavailable["2층"].S석, ["F2-S-R01-L01"])
 const Window = load(path.join(root, "components/seat-selection-window.tsx")).default
 let clicked = [], clearCalls = 0, fullscreenCalls = 0
 fullscreenState = { containerRef: { current: null }, isFullscreen: false, isSupported: true, isPending: false, error: "", toggleFullscreen: () => fullscreenCalls++ }
@@ -173,6 +180,13 @@ tree = render(quotaHarness, () => SeatRoute({ musical: { id: "rent", title: "fix
 tree.props.onSeatClick(seat.id,"VIP")
 render(provider, () => Provider({ children: null }))
 assert.equal(context.getDraft("rent").selectedSeats.length,2,"Deselecting remains available at quota")
+context.updateDraft("rent", { selectedSeats: [], seatGrade: "", attendees: [] })
+render(provider, () => Provider({ children: null }))
+tree = render(quotaHarness, () => SeatRoute({ musical: { id: "rent", title: "fixture", seatGrades: [] } }), false)
+tree.props.onSeatClick("F1-VIP-R01-L01", "VIP"); tree.props.onSeatClick("F1-R-R01-L01", "R석"); tree.props.onSeatClick("F2-S-R01-L01", "S석")
+render(provider, () => Provider({ children: null }))
+assert.deepEqual(context.getDraft("rent").selectedSeats, ["F1-VIP-R01-L01", "F1-R-R01-L01", "F2-S-R01-L01"], "Mixed grades can be selected in one booking")
+assert.equal(context.getDraft("rent").seatGrade, "VIP,R석,S석")
 quota = { success:true,isOpen:false,presale:true,presaleRemaining:0 }
 render(harness(), () => SeatRoute({ musical: { id: "rent", title: "fixture", seatGrades: [] } }))
 await new Promise(setImmediate)

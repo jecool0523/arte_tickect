@@ -10,6 +10,7 @@ import { syncLegacyBookings } from "@/lib/server/profile-onboarding"
 import { getOwnedReservations } from "@/lib/server/reservations"
 import { isProfileComplete } from "@/lib/profile"
 import { isTicketReady, reservationStatusLabel } from "@/lib/reservations"
+import { formatSeatGradeLabel } from "@/lib/seat-map"
 import ReservationActions from "@/components/auth/reservation-actions"
 
 export const metadata: Metadata = { title: "예약 내역", robots: { index: false, follow: false } }
@@ -47,7 +48,7 @@ export default async function ReservationHistoryPage() {
                 <h2 className="break-words font-bold text-gray-900">{reservation.musicalTitle}</h2>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${isTicketReady(reservation.status) ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-600"}`}>{reservationStatusLabel(reservation.status)}</span>
               </div>
-              <p className="mt-2 break-words text-sm leading-6 text-gray-600">{reservation.seat_grade} · {reservation.selected_seats.join(", ")}</p>
+              <p className="mt-2 break-words text-sm leading-6 text-gray-600">{formatSeatGradeLabel(reservation.seat_grade)} · {reservation.selected_seats.join(", ")}</p>
               <p className="mt-3 flex items-center gap-1.5 text-xs text-gray-500"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />{new Date(reservation.booking_date).toLocaleString("ko-KR")}</p>
               <ReservationActions reservation={reservation} showTicketLink />
             </li>

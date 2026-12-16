@@ -155,7 +155,7 @@ export type Database = {
       list_arte_referral_links: { Args: { p_admin_id: string }; Returns: { success: boolean; code?: string; links?: ReferralLink[] } }
       set_arte_referral_link_active: { Args: { p_admin_id: string; p_link_id: string; p_is_active: boolean }; Returns: { success: boolean; code?: string; link?: ReferralLink } }
       get_arte_referral_link_info: { Args: { p_token: string }; Returns: ReferralLinkInfo }
-      redeem_arte_referral: { Args: { p_user_id: string; p_token: string }; Returns: { success: boolean; code?: string; alreadyRedeemed?: boolean; kind?: string } }
+      redeem_arte_referral: { Args: { p_user_id: string; p_token: string }; Returns: { success: boolean; code?: string; alreadyRedeemed?: boolean; kind?: string; existingAccount?: boolean } }
       finalize_arte_member_signup: { Args: { p_user_id: string }; Returns: ReferralSignupFinalizeResult }
       get_arte_sponsorship_state: { Args: { p_user_id: string }; Returns: SponsorshipState }
       submit_arte_sponsorship: { Args: { p_user_id: string; p_amount: number; p_message?: string | null }; Returns: { success: boolean; code?: string; sponsorship?: SponsorshipSubmission } }

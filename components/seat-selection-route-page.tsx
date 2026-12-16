@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import SeatSelectionWindow from "@/components/seat-selection-window"
+import { summarizeSeatGrades } from "@/lib/seat-map"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { useToast } from "@/hooks/use-toast"
 import { createEmptyUnavailableSeats } from "@/lib/musical-config"
@@ -87,11 +88,6 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
   }
 
   const handleSeatClick = (seatId: string, seatGrade: string) => {
-    if (draft.seatGrade && draft.seatGrade !== seatGrade) {
-      toast({ title: "좌석 등급 오류", description: "같은 등급의 좌석만 함께 선택할 수 있습니다.", variant: "destructive" })
-      return
-    }
-
     if (draft.selectedSeats.length >= maxSelectableSeats && !draft.selectedSeats.includes(seatId)) {
       toast({
         title: "선택 제한",
@@ -105,11 +101,12 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
       const removedIndex = current.selectedSeats.indexOf(seatId)
       if (removedIndex !== -1) {
         const selectedSeats = current.selectedSeats.filter((seat) => seat !== seatId)
-        return { ...current, selectedSeats, seatGrade: selectedSeats.length ? current.seatGrade : "",
+        return { ...current, selectedSeats, seatGrade: summarizeSeatGrades(selectedSeats),
           attendees: current.attendees.filter((_, index) => index !== removedIndex) }
       }
-      if ((current.seatGrade && current.seatGrade !== seatGrade) || current.selectedSeats.length >= maxSelectableSeats) return current
-      return { ...current, selectedSeats: [...current.selectedSeats, seatId], seatGrade: current.seatGrade || seatGrade }
+      if (current.selectedSeats.length >= maxSelectableSeats) return current
+      const selectedSeats = [...current.selectedSeats, seatId]
+      return { ...current, selectedSeats, seatGrade: summarizeSeatGrades(selectedSeats) || seatGrade }
     })
   }
 

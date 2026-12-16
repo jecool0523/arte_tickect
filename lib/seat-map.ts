@@ -154,3 +154,17 @@ export function parseSeatId(seatId: string): SeatCell | null {
 export function getSeatDisplayLabel(seatId: string) {
   return parseSeatId(seatId)?.label ?? seatId
 }
+
+export function summarizeSeatGrades(seatIds: string[]) {
+  const selectedGrades = new Set(
+    seatIds
+      .map((seatId) => parseSeatId(seatId)?.grade)
+      .filter((grade): grade is SeatGradeCode => Boolean(grade)),
+  )
+  const orderedGrades: SeatGradeCode[] = [GRADE_VIP, GRADE_R, GRADE_S]
+  return orderedGrades.filter((grade) => selectedGrades.has(grade)).join(",")
+}
+
+export function formatSeatGradeLabel(seatGrade: string) {
+  return seatGrade.split(",").map((grade) => grade.trim()).filter(Boolean).join(", ")
+}

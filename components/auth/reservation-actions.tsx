@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { createEmptyBookingDraft } from "@/lib/booking-draft"
 import { isTicketReady, reservationTicketPath, type Reservation } from "@/lib/reservations"
+import { formatSeatGradeLabel } from "@/lib/seat-map"
 
 export default function ReservationActions({ reservation, showTicketLink = false }: { reservation: Reservation; showTicketLink?: boolean }) {
   const [status, setStatus] = useState(reservation.status)
@@ -63,7 +64,7 @@ export default function ReservationActions({ reservation, showTicketLink = false
           <AlertDialog.Description className="mt-3 text-base leading-6 text-gray-600">
             {action === "rebook" ? `${active ? "기존 예약을 취소한 뒤 " : ""}새 예매를 시작합니다. 이름·학번만 채워드리며 좌석은 다시 선택해야 합니다. 작성 중인 예매 정보는 새로 시작하며, 기존 좌석은 보장되지 않습니다. 새 예매를 완료해야 티켓이 발급됩니다.` : "선택한 예약의 모든 좌석을 취소합니다. 취소하면 티켓은 사용할 수 없고, 해당 좌석은 다른 사람이 예매할 수 있습니다."}
           </AlertDialog.Description>
-          <p className="mt-4 break-words rounded-lg bg-gray-50 p-3 text-sm leading-6">{reservation.musicalTitle} · {reservation.seat_grade}<br />{reservation.selected_seats.join(", ")}</p>
+          <p className="mt-4 break-words rounded-lg bg-gray-50 p-3 text-sm leading-6">{reservation.musicalTitle} · {formatSeatGradeLabel(reservation.seat_grade)}<br />{reservation.selected_seats.join(", ")}</p>
           {action === "rebook" && active && <p className="mt-3 text-sm leading-6 text-gray-600">현재 예매 기간과 권한을 확인할 수 없거나 재예매가 불가능하면 기존 예약을 취소하지 않습니다.</p>}
           {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-2">

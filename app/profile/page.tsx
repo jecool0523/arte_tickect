@@ -12,6 +12,7 @@ import LoginCard from "@/components/auth/login-card"
 import FanExperienceCard from "@/components/auth/fan-experience-card"
 import ProfileGuide from "@/components/auth/profile-guide"
 import ArteMembershipCard from "@/components/auth/arte-membership-card"
+import InviteCodeCard from "@/components/auth/invite-code-card"
 import SupportInquiries from "@/components/auth/support-inquiries"
 import { createAuthServerClient } from "@/lib/server/supabase-auth"
 import { createServerClient } from "@/lib/server/supabase-admin"
@@ -46,6 +47,7 @@ export default async function ProfilePage() {
   const membershipState = !membershipResult.error && membershipResult.data ? membershipResult.data : undefined
   const sponsorshipState = !sponsorshipResult.error && sponsorshipResult.data ? sponsorshipResult.data : undefined
   const adminEntry = isAdmin ? <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href="/admin" prefetch={false}>관리자 · 공연 관리</Link></Button> : null
+  const inviteCard = !isAdmin && !profile?.is_presale_user ? <InviteCodeCard /> : null
   const sponsorCard = sponsorshipState && (sponsorshipState.sponsor || sponsorshipState.pendingCount > 0) ? (
     <Card className="border-amber-200 bg-gradient-to-br from-amber-50 to-white shadow-sm">
       <CardContent className="flex items-start gap-3 p-5">
@@ -75,6 +77,7 @@ export default async function ProfilePage() {
         <ProfileGuide />
         {adminEntry}
         {sponsorCard}
+        {inviteCard}
         {profile?.is_presale_user && <p className="rounded-lg bg-purple-50 p-4 text-sm font-medium text-purple-700">선예매 권한이 있는 계정입니다. 내 정보를 등록하면 일반 예매 시작 전 예매할 수 있어요.</p>}
         <Card className="border-gray-200 bg-white shadow-sm">
           <CardHeader>
@@ -117,6 +120,7 @@ export default async function ProfilePage() {
       {adminEntry}
       {sponsorCard}
       <ArteMembershipCard initialState={membershipState} />
+      {inviteCard}
       {profile?.is_presale_user && <p className="rounded-lg bg-purple-50 p-4 text-sm font-medium text-purple-700">선예매 권한이 있는 계정입니다. 일반 예매 시작 전 예매할 수 있어요.</p>}
       <Card className="border-gray-200 bg-white shadow-sm">
         <CardContent className="flex items-center gap-4 p-5">

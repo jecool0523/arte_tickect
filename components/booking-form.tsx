@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { getSeatDisplayLabel } from "@/lib/seat-map"
+import { formatSeatGradeLabel, getSeatDisplayLabel, summarizeSeatGrades } from "@/lib/seat-map"
 import type { MusicalInfo } from "@/types/musical"
 import type { BookingAttendee } from "@/lib/booking-draft"
 
@@ -151,7 +151,7 @@ export default function BookingForm({
                       <div className="flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
                         <p className="text-sm text-purple-700">
-                          {bookingData.seatGrade} {selectedSeats.length}매 선택됨
+                          {formatSeatGradeLabel(summarizeSeatGrades(selectedSeats) || bookingData.seatGrade)} {selectedSeats.length}매 선택됨
                         </p>
                       </div>
                     ) : (

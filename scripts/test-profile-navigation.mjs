@@ -48,7 +48,7 @@ const mocks = {
   "@/components/ui/button": { Button: stub("Button").default },
   "next/link": stub("Link"),
 }
-for (const name of ["account-page-shell", "login-card", "profile-form", "logout-button", "account-delete-button", "sync-profile-button", "fan-experience-card", "profile-guide", "arte-membership-card", "support-inquiries"]) mocks[`@/components/auth/${name}`] = stub(name)
+for (const name of ["account-page-shell", "login-card", "profile-form", "logout-button", "account-delete-button", "sync-profile-button", "fan-experience-card", "profile-guide", "arte-membership-card", "invite-code-card", "support-inquiries"]) mocks[`@/components/auth/${name}`] = stub(name)
 const Page = load("app/profile/page.tsx", mocks).default
 assert.match(renderToStaticMarkup(await Page()), /data-component="login-card"/)
 assert.equal(syncCalls, 0)
@@ -118,7 +118,9 @@ assert.equal(referralCalls[0].args.p_user_id, "self")
 assert.equal(referralCalls[0].args.p_token, referralToken, "New account redeems a valid referral token during OAuth callback")
 savedProfile = { username: "Alice123", display_name: "테스트", student_id: "1323", contact_number: "01012345678", profile_completed_at: "2026-10-06" }
 await callback.GET({ nextUrl: new URL(`https://app.example.org/auth/callback?code=sample&next=%2Fprofile&ref=${referralToken}`) })
-assert.equal(referralCalls.length, 1, "Completed accounts never redeem referral links")
+assert.equal(referralCalls.length, 2, "Existing accounts can register an invite code during OAuth callback")
+assert.equal(referralCalls[1].args.p_user_id, "self")
+assert.equal(referralCalls[1].args.p_token, referralToken)
 for (const next of ["https://evil.invalid", "https://app.example.org//evil.invalid", "/\\evil.invalid", "/.//evil.invalid"]) {
   assert.equal((await callback.GET(request(next))).headers.get("Location"), "/", next)
 }

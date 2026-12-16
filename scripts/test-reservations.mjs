@@ -62,6 +62,7 @@ const mocks = {
   "@/components/auth/login-card": { __esModule: true, default: () => React.createElement("p", null, "Google 로그인") },
   "@/components/ui/card": card, "@/components/ui/button": { Button: stub.default }, "next/link": { __esModule: true, default: ({ children, href }) => React.createElement("a", { href }, children) },
   "@/lib/reservations": model,
+  "@/lib/seat-map": load("lib/seat-map.ts", { "@/lib/musical-config": load("lib/musical-config.ts") }),
   "@/lib/profile": load("lib/profile.ts"),
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => ({ auth: { getUser: async () => ({ data: { user } }) }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile }) }) }) }) }) },
   "@/lib/server/profile-onboarding": { syncLegacyBookings: async () => { syncCount++; return { success: true } } },
