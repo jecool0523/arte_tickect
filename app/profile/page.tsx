@@ -14,7 +14,9 @@ import ProfileGuide from "@/components/auth/profile-guide"
 import ArteMembershipCard from "@/components/auth/arte-membership-card"
 import SupportInquiries from "@/components/auth/support-inquiries"
 import { createAuthServerClient } from "@/lib/server/supabase-auth"
+import { createServerClient } from "@/lib/server/supabase-admin"
 import { defaultUsername, isProfileComplete } from "@/lib/profile"
+import { calculateFanExperience, type FanActivity } from "@/lib/fan-experience"
 import { syncLegacyBookings } from "@/lib/server/profile-onboarding"
 import { getOwnedReservations } from "@/lib/server/reservations"
 
@@ -34,11 +36,13 @@ export default async function ProfilePage() {
   const supabase = await createAuthServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return <AccountPageShell title="프로필"><ProfileGuide /><LoginCard next="/profile" /></AccountPageShell>
-  const [{ data: isAdmin }, { data: profile, error: profileError }] = await Promise.all([
+  const [{ data: isAdmin }, { data: profile, error: profileError }, membershipResult] = await Promise.all([
     supabase.rpc("is_current_user_admin"),
     supabase.from("profiles")
       .select("display_name, student_id, avatar_url, username, contact_number, profile_completed_at, is_presale_user").eq("id", user.id).maybeSingle(),
+    supabase.rpc("get_arte_membership_state", { p_user_id: user.id }),
   ])
+  const membershipState = !membershipResult.error && membershipResult.data ? membershipResult.data : undefined
   const adminEntry = isAdmin ? <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href="/admin" prefetch={false}>관리자 · 공연 관리</Link></Button> : null
 
   if (profileError) throw new Error("Profile is temporarily unavailable")
@@ -65,8 +69,19 @@ export default async function ProfilePage() {
     )
   }
 
-  const syncResult = await syncLegacyBookings(user.id)
-  const { reservations: tickets, unavailable } = await getOwnedReservations(supabase, user.id)
+  // Legacy booking claiming is usually a no-op. Run it alongside the ticket read,
+  // then re-read only when it actually linked rows so linked tickets appear immediately.
+  const [syncResult, initialReservations, fanActivityResult] = await Promise.all([
+    syncLegacyBookings(user.id),
+    getOwnedReservations(supabase, user.id),
+    createServerClient().rpc("get_account_fan_activity", { p_user_id: user.id }),
+  ])
+  const { reservations: tickets, unavailable } = syncResult.linked_count > 0
+    ? await getOwnedReservations(supabase, user.id)
+    : initialReservations
+  const initialFanExperience = !fanActivityResult.error && fanActivityResult.data
+    ? calculateFanExperience(fanActivityResult.data as unknown as FanActivity)
+    : undefined
 
   const displayName = profile?.display_name ?? user.user_metadata.full_name ?? user.user_metadata.name ?? "아르떼 관객"
   const avatarUrl = profile?.avatar_url ?? user.user_metadata.avatar_url ?? user.user_metadata.picture
@@ -76,7 +91,7 @@ export default async function ProfilePage() {
     <AccountPageShell title="프로필">
       <ProfileGuide />
       {adminEntry}
-      <ArteMembershipCard />
+      <ArteMembershipCard initialState={membershipState} />
       {profile?.is_presale_user && <p className="rounded-lg bg-purple-50 p-4 text-sm font-medium text-purple-700">선예매 권한이 있는 계정입니다. 일반 예매 시작 전 예매할 수 있어요.</p>}
       <Card className="border-gray-200 bg-white shadow-sm">
         <CardContent className="flex items-center gap-4 p-5">
@@ -96,7 +111,7 @@ export default async function ProfilePage() {
         </CardContent>
       </Card>
 
-      <FanExperienceCard />
+      <FanExperienceCard initialExperience={initialFanExperience} />
       <Card className="border-gray-200 bg-white shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg"><UserRound className="h-5 w-5 text-purple-600" aria-hidden="true" />내 정보</CardTitle>

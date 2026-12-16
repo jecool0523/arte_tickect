@@ -16,12 +16,16 @@ const profile = load("lib/profile.ts")
 const reservationModel = load("lib/reservations.ts", { "@/data/musicals": { getMusicalById: () => null } })
 const reservationQueries = load("lib/server/reservations.ts", { "server-only": {}, "@/lib/reservations": reservationModel })
 const stub = (name) => ({ __esModule: true, default: (props) => React.createElement("div", { "data-component": name }, name === "ProfileForm" ? props.initialUsername : props.children) })
-let user = null, savedProfile = null, syncCalls = 0, isAdmin = false, roleGate = null, profileGate = null, syncGate = null
+let user = null, savedProfile = null, syncCalls = 0, isAdmin = false, roleGate = null, profileGate = null, syncGate = null, syncLinked = 0
 const events = []
 const reads = []
 const referralCalls = []
 const client = {
-  rpc: async () => { events.push("role"); if (roleGate) await roleGate; return { data: isAdmin, error: null } },
+  rpc: async (name) => {
+    if (name === "is_current_user_admin") { events.push("role"); if (roleGate) await roleGate; return { data: isAdmin, error: null } }
+    if (name === "get_arte_membership_state") { events.push("membership"); return { data: { eligible: true, status: "unanswered" }, error: null } }
+    throw new Error(`Unexpected RPC: ${name}`)
+  },
   auth: { getUser: async () => ({ data: { user }, error: null }) },
   from: (table) => ({ select: () => ({ eq: (column, id) => {
     reads.push({ table, column, id })
@@ -31,10 +35,14 @@ const client = {
 }
 const mocks = {
   "@/lib/profile": profile,
+  "@/lib/fan-experience": load("lib/fan-experience.ts"),
   "@/lib/server/reservations": reservationQueries,
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => client },
-  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async (name, args) => { referralCalls.push({ name, args }); return { data: { success: true }, error: null } } }) },
-  "@/lib/server/profile-onboarding": { syncLegacyBookings: async (id) => { assert.equal(id, "self"); syncCalls++; events.push("sync"); if (syncGate) await syncGate; return { success: true } } },
+  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async (name, args) => {
+    if (name === "get_account_fan_activity") return { data: { bookingCount: 1, reviewCount: 0, visitCount: 2, visitedToday: true, visitDate: "2026-10-06" }, error: null }
+    referralCalls.push({ name, args }); return { data: { success: true }, error: null }
+  } }) },
+  "@/lib/server/profile-onboarding": { syncLegacyBookings: async (id) => { assert.equal(id, "self"); syncCalls++; events.push("sync"); if (syncGate) await syncGate; return { success: true, linked_count: syncLinked } } },
   "@/components/ui/card": Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle"].map((name) => [name, stub(name).default])),
   "@/components/ui/button": { Button: stub("Button").default },
   "next/link": stub("Link"),
@@ -63,7 +71,7 @@ assert.doesNotMatch(renderToStaticMarkup(await Page()), /관리자 · 공연 관
 isAdmin = true
 assert.match(renderToStaticMarkup(await Page()), /관리자 · 공연 관리/)
 isAdmin = false
-// Independent role/profile reads must overlap, but booking reads must wait for claiming.
+// Independent role/profile/membership reads must overlap; booking reads and legacy claiming overlap after profile loads.
 let releaseRole, releaseProfile, releaseSync
 roleGate = new Promise(resolve => { releaseRole = resolve })
 profileGate = new Promise(resolve => { releaseProfile = resolve })
@@ -71,12 +79,17 @@ syncGate = new Promise(resolve => { releaseSync = resolve })
 events.length = 0
 const pendingPage = Page()
 await new Promise(setImmediate)
-assert.deepEqual(events, ["role", "profile"], "Role and profile reads start together after user verification")
+assert.deepEqual(events, ["role", "profile", "membership"], "Role, profile and membership reads start together after user verification")
 releaseRole(); releaseProfile()
 await new Promise(setImmediate)
-assert.deepEqual(events, ["role", "profile", "sync"], "No booking read races the legacy booking sync")
+assert.equal(events.filter(event => event === "sync").length, 1, "Legacy claiming starts after the completed profile is known")
+assert.equal(events.filter(event => event === "booking").length, bookingTables.length, "Initial ticket read overlaps legacy claiming")
 releaseSync(); await pendingPage
-assert.equal(events.filter(event => event === "booking").length, bookingTables.length)
+assert.equal(events.filter(event => event === "booking").length, bookingTables.length, "No second read when nothing was linked")
+syncLinked = 1; events.length = 0
+await Page()
+assert.equal(events.filter(event => event === "booking").length, bookingTables.length * 2, "Linked legacy tickets trigger one fresh ticket read")
+syncLinked = 0
 roleGate = null; profileGate = null; syncGate = null
 const Login = load("app/login/page.tsx", { ...mocks, "next/navigation": { redirect: (location) => { throw new Error(`REDIRECT:${location}`) } } }).default
 savedProfile = null

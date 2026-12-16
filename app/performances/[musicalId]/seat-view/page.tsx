@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import SeatViewExplorer from "@/components/seat-view-explorer"
+import SitePageShell from "@/components/site-page-shell"
 import { getSeatView } from "@/lib/seat-view"
 import { getLiveMusical } from "@/lib/server/performances"
 
@@ -15,16 +15,20 @@ export default async function SeatViewPage({ params }: { params: Promise<{ music
   const layout = getSeatView(musical.id, musical.venue)
 
   return (
-    <main className="mx-auto min-h-[100dvh] w-full max-w-6xl space-y-5 px-4 py-6">
-      <Link href={`/performances/${musical.id}`} className="text-sm font-medium underline underline-offset-4">공연 상세로 돌아가기</Link>
-      <header>
+    <SitePageShell
+      title="좌석 시야"
+      active="performances"
+      backHref={`/performances/${musical.id}`}
+      backLabel="공연 상세로 돌아가기"
+      widthClass="max-w-6xl"
+    >
+      <header className="mb-5">
         <p className="text-sm text-muted-foreground">{musical.title}</p>
-        <h1 className="text-2xl font-bold">좌석 시야</h1>
         {layout && <p className="mt-1 text-sm text-muted-foreground">{layout.venue} · {layout.setup}</p>}
       </header>
       {layout ? <SeatViewExplorer layout={layout} /> : (
         <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">이 공연에는 아직 등록된 시야 사진이 없습니다.</p>
       )}
-    </main>
+    </SitePageShell>
   )
 }

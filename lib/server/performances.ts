@@ -111,6 +111,20 @@ export async function getPublishedMusical(id: string) {
   return (await getPublishedMusicals()).find((musical) => musical.id === id) ?? null
 }
 
+function performanceDateValue(date: string) {
+  const match = date.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/)
+  if (!match) return Number.NEGATIVE_INFINITY
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
+export async function getLatestPublishedMusical() {
+  const musicals = await getPublishedMusicals()
+  if (!musicals.length) return null
+  return [...musicals]
+    .map((musical, index) => ({ musical, index, time: performanceDateValue(musical.date) }))
+    .sort((a, b) => (b.time - a.time) || (a.index - b.index))[0].musical
+}
+
 export async function getLiveMusicals(strict = false) {
   const defaults = getAllMusicals()
   try {

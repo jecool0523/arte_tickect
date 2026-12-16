@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { CircleCheck, Ticket } from "lucide-react"
 import BookingTicket from "@/components/booking-ticket"
+import SitePageShell from "@/components/site-page-shell"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -19,11 +20,15 @@ export default function BookingCompleteRoutePage({ musical }: { musical: Musical
   }, [completion, hydrated, musical.id, router])
 
   if (!hydrated || !completion) {
-    return <div className="flex min-h-[100dvh] items-center justify-center text-sm text-gray-500">예매 완료 정보를 확인하고 있습니다.</div>
+    return (
+      <SitePageShell title="예매 완료" active="performances" backHref={`/performances/${musical.id}`} backLabel="공연 상세로 돌아가기">
+        <div className="flex min-h-[50dvh] items-center justify-center text-sm text-gray-500">예매 완료 정보를 확인하고 있습니다.</div>
+      </SitePageShell>
+    )
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white p-4 sm:py-8">
+    <SitePageShell title="예매 완료" active="performances" backHref={`/performances/${musical.id}`} backLabel="공연 상세로 돌아가기">
       <Card className="mx-auto w-full max-w-lg border border-gray-200 bg-white shadow-lg">
         <CardContent className="pt-6 text-center">
           <div className="mb-4 flex justify-center">
@@ -64,6 +69,6 @@ export default function BookingCompleteRoutePage({ musical }: { musical: Musical
           </div>
         </CardContent>
       </Card>
-    </div>
+    </SitePageShell>
   )
 }

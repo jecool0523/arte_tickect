@@ -139,14 +139,18 @@ BEGIN
   IF public.book_musical_seats(src,'Other '||tag,right(tag,20),'VIP',seats[1:1],NULL,other_id)->>'code' IS DISTINCT FROM 'PRESALE_PERMISSION_REQUIRED' THEN
     RAISE EXCEPTION 'Non-entitled account booked early';
   END IF;
-  IF public.book_musical_seats(src,actor_name,student,'VIP',seats[1:4],NULL,owner_id)->>'code' IS DISTINCT FROM 'PRESALE_LIMIT_EXCEEDED' THEN
-    RAISE EXCEPTION 'Member booked more than three presale seats';
+  result := public.book_musical_seats(src,actor_name,student,'VIP',seats[1:4],NULL,owner_id);
+  IF result->>'success' IS DISTINCT FROM 'true' OR result->>'presale' IS DISTINCT FROM 'true' THEN
+    RAISE EXCEPTION 'Approved member could not book presale seats: %',result;
   END IF;
-  result := public.book_musical_seats(src,actor_name,student,'VIP',seats[1:3],NULL,owner_id);
-  IF result->>'success' IS DISTINCT FROM 'true' OR result->>'presale' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'Presale or seat reuse failed: %',result; END IF;
-  IF public.get_account_presale_allowance(owner_id,src)->>'remaining' IS DISTINCT FROM '0' THEN RAISE EXCEPTION 'Presale allowance did not count seats'; END IF;
+  IF public.get_account_presale_allowance(owner_id,src)->>'limit' IS NOT NULL
+    OR (public.get_account_presale_allowance(owner_id,src)->>'used')::int IS DISTINCT FROM 4 THEN
+    RAISE EXCEPTION 'Presale usage or unlimited member allowance is incorrect';
+  END IF;
   IF public.cancel_owned_reservation(owner_id,src,(result->>'bookingId')::bigint,true)->>'success' IS DISTINCT FROM 'true'
-    OR public.get_account_presale_allowance(owner_id,src)->>'remaining' IS DISTINCT FROM '3' THEN RAISE EXCEPTION 'Cancellation did not restore presale allowance'; END IF;
+    OR (public.get_account_presale_allowance(owner_id,src)->>'used')::int IS DISTINCT FROM 0 THEN
+    RAISE EXCEPTION 'Cancellation did not release presale usage';
+  END IF;
   UPDATE public.arte_musical_application_period SET start_time=opened-interval '1 hour',end_time=opened WHERE musical_name=src;
   IF public.book_musical_seats(src,actor_name,student,'VIP',seats[1:1],NULL,owner_id)->>'code' IS DISTINCT FROM 'BOOKING_CLOSED' THEN
     RAISE EXCEPTION 'Closed period was bypassed';

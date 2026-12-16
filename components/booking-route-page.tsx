@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { CircleAlert, Loader2 } from "lucide-react"
 import BookingForm from "@/components/booking-form"
+import SitePageShell from "@/components/site-page-shell"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -23,8 +24,20 @@ type BookingPeriodResponse = {
   presale?: boolean
   presaleLimit?: number | null
   presaleRemaining?: number | null
+  startTime?: string
+  endTime?: string
   message?: string
   error?: string
+}
+
+function formatKoreaDateTime(value?: string) {
+  if (!value) return ""
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(date)
 }
 
 export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) {
@@ -38,6 +51,7 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
   const [needsLogin, setNeedsLogin] = useState(false)
   const [isPresale, setIsPresale] = useState(false)
   const [allowance, setAllowance] = useState<{ limit: number; remaining: number } | null>(null)
+  const [bookingPeriod, setBookingPeriod] = useState("")
 
   useEffect(() => {
     if (!hydrated) return
@@ -59,6 +73,9 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
 
         setNeedsLogin(data.isBeforeStart === true && data.authenticated !== true)
         setIsPresale(data.presale === true)
+        const startLabel = formatKoreaDateTime(data.startTime)
+        const endLabel = formatKoreaDateTime(data.endTime)
+        setBookingPeriod(startLabel && endLabel ? `${startLabel} ~ ${endLabel}` : "")
         setAllowance(typeof data.presaleLimit === "number" && typeof data.presaleRemaining === "number"
           ? { limit: data.presaleLimit, remaining: data.presaleRemaining } : null)
         if (data.isOpen) {
@@ -179,36 +196,45 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
   }
 
   if (!hydrated || status === "checking") {
-    return <BookingRouteState icon={<Loader2 className="h-10 w-10 animate-spin text-purple-600" />} title="예매 정보를 확인하고 있습니다." />
+    return (
+      <SitePageShell title="예매 정보 입력" active="performances" backHref={`/performances/${musical.id}`} backLabel="공연 상세로 돌아가기">
+        <BookingRouteState icon={<Loader2 className="h-10 w-10 animate-spin text-purple-600" />} title="예매 정보를 확인하고 있습니다." />
+      </SitePageShell>
+    )
   }
 
   if (status === "error") {
     return (
-      <BookingRouteState
-        icon={<CircleAlert className="h-12 w-12 text-red-500" />}
-        title="예매 정보를 불러오지 못했습니다."
-        description={blockMessage}
-        action={<Button onClick={() => window.location.reload()} className="bg-purple-600 text-white">다시 시도</Button>}
-      />
+      <SitePageShell title="예매 정보 입력" active="performances" backHref={`/performances/${musical.id}`} backLabel="공연 상세로 돌아가기">
+        <BookingRouteState
+          icon={<CircleAlert className="h-12 w-12 text-red-500" />}
+          title="예매 정보를 불러오지 못했습니다."
+          description={blockMessage}
+          action={<Button onClick={() => window.location.reload()} className="bg-purple-600 text-white">다시 시도</Button>}
+        />
+      </SitePageShell>
     )
   }
 
   if (status === "closed") {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-white p-4">
-        <Card className="w-full max-w-lg border border-gray-200 bg-white shadow-lg">
-          <CardContent className="space-y-5 pt-6 text-center">
-            <CircleAlert className="mx-auto h-14 w-14 text-red-500" />
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">지금은 예매할 수 없습니다.</h1>
-              <p className="mt-2 text-sm leading-6 text-gray-600">{blockMessage}</p>
-            </div>
-            {needsLogin && <Button onClick={() => router.push(`/login?next=/performances/${musical.id}/booking`)} className="w-full bg-purple-600 text-white">로그인하고 선예매 권한 확인하기</Button>}
-            {!needsLogin && <Button variant="outline" onClick={() => router.push("/profile/bookings")} className="w-full">내 예약 내역 보기</Button>}
-            <Button variant="outline" onClick={() => router.push(`/performances/${musical.id}`)} className="w-full">공연 정보로 돌아가기</Button>
-          </CardContent>
-        </Card>
-      </div>
+      <SitePageShell title="예매 정보 입력" active="performances" backHref={`/performances/${musical.id}`} backLabel="공연 상세로 돌아가기">
+        <div className="flex min-h-[60dvh] items-center justify-center p-4">
+          <Card className="w-full max-w-lg border border-gray-200 bg-white shadow-lg">
+            <CardContent className="space-y-5 pt-6 text-center">
+              <CircleAlert className="mx-auto h-14 w-14 text-red-500" />
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">지금은 예매할 수 없습니다.</h1>
+                <p className="mt-2 text-sm leading-6 text-gray-600">{blockMessage}</p>
+                {bookingPeriod && <p className="mt-2 text-sm leading-6 text-gray-500">예매 기간: {bookingPeriod}</p>}
+              </div>
+              {needsLogin && <Button onClick={() => router.push(`/login?next=/performances/${musical.id}/booking`)} className="w-full bg-purple-600 text-white">로그인하고 선예매 권한 확인하기</Button>}
+              {!needsLogin && <Button variant="outline" onClick={() => router.push("/profile/bookings")} className="w-full">내 예약 내역 보기</Button>}
+              <Button variant="outline" onClick={() => router.push(`/performances/${musical.id}`)} className="w-full">공연 정보로 돌아가기</Button>
+            </CardContent>
+          </Card>
+        </div>
+      </SitePageShell>
     )
   }
 
@@ -237,7 +263,7 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
 
 function BookingRouteState({ icon, title, description, action }: { icon: React.ReactNode; title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-gray-50 p-4">
+    <div className="flex min-h-[60dvh] items-center justify-center p-4">
       <div className="max-w-md text-center">
         <div className="mb-4 flex justify-center">{icon}</div>
         <h1 className="text-lg font-bold text-gray-900">{title}</h1>

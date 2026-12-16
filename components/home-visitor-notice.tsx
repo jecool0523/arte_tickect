@@ -57,7 +57,7 @@ export default function HomeVisitorNotice({ introReady = true, splashActive = fa
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
         <li>홈에서 가장 최근에 등록된 리뷰를 바로 볼 수 있어요.</li>
         <li>이용 안내의 ‘좌석별 시야’에서 공연별로 등록된 무대 사진을 확인할 수 있어요.</li>
-        <li>위쪽 기능 카드에서 예약 내역, 멤버십, 관리자 문의로 바로 갈 수 있어요.</li>
+        <li>위쪽 기능 카드에서 예약 내역, 공연 후원, 관리자 문의로 바로 갈 수 있어요.</li>
       </ul>
       <form method="dialog" className="mt-5">
         <Button type="submit" className="h-11 w-full bg-purple-600 font-semibold text-white hover:bg-purple-700">확인</Button>

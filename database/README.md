@@ -60,7 +60,7 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261216024500 / jekyll_and_hyde_utterson_intro` ([검토 SQL](changes/jekyll-and-hyde-utterson-intro.sql)): 어터슨(장현중)의 소개를 추가했습니다. 16명 순서는 유지했습니다.
 
-- `20261216024504 / arte_presale_three_tickets` ([검토 SQL](changes/arte-presale-three-tickets.sql)): 승인된 부원의 공연별 선예매 한도를 3장으로 변경하고 제시원 계정(`9fa10589-2a38-43bb-99d6-9b3d59dfe247`)은 제한 없이 허용하도록 `private.arte_presale_allowance`를 교체했습니다.
+- `20261216024504 / arte_presale_three_tickets` ([검토 SQL](changes/arte-presale-three-tickets.sql)): 승인된 부원의 공연별 선예매 한도를 3장으로 변경하고 제시원 계정(`9fa10589-2a38-43bb-99d6-9b3d59dfe247`)은 제한 없이 허용하도록 `private.arte_presale_allowance`를 교체했습니다. 이후 `arte_member_unlimited_presale`로 부원 선예매 제한을 없앴습니다.
 
 - `20261216024508 / grant_jeseewon_presale` ([검토 SQL](changes/grant-jeseewon-presale.sql)): 제시원 계정 프로필에 `is_presale_user=true`를 부여했습니다.
 
@@ -69,6 +69,12 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 - `20261216025741 / sync_arte_member_roster_cast_and_names` ([검토 SQL](changes/sync-arte-member-roster-cast-and-names.sql)): 현재 지킬 앤 하이드 배우 16명과 추가 6명이 모두 부원 후보 명단에 있는지 확인했습니다. 이미 22명 전원이 등록되어 있어 행 수는 그대로입니다.
 
 - `20261216030513 / arte_referral_tables`, `20261216030517 / arte_referral_admin_rpcs`, `20261216030520 / arte_referral_redeem_rpcs` ([검토 SQL](changes/arte-referral-presale-signup.sql)): 관리자 추천인 링크 테이블·RPC를 추가했습니다. 추천인 링크로 새로 가입한 계정은 `is_presale_user=true`만 부여받고 관리자·아르떼 부원 승인 기록은 생기지 않습니다. [추천인 가입](../docs/referral-presale-signup.md).
+
+- `20261216051523 / jekyll_and_hyde_age_rating` ([검토 SQL](changes/jekyll-and-hyde-age-rating.sql)): 지킬 앤 하이드 `ageRating`을 `12세 이상`으로, 안내 문구를 현재 예매 기간(12월 18일 18:00 ~ 12월 22일 23:59)으로 갱신했습니다.
+
+- `20261216052933 / arte_member_unlimited_presale` ([검토 SQL](changes/arte-member-unlimited-presale.sql)): 승인된 아르떼 부원의 선예매 누적 수량 제한을 제거했습니다. 제시원 계정 예외는 유지합니다.
+
+- `20261216055856 / jekyll_and_hyde_after_school_time` ([검토 SQL](changes/jekyll-and-hyde-after-school-time.sql)): 지킬 앤 하이드의 공연 시간(`time`)과 관람 시간(`runtime`)을 기존 공연과 같은 `방과후`로 설정했습니다.
 
 ## 적용 원칙
 

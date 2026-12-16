@@ -3,16 +3,17 @@
 import { Award, CalendarCheck, ChevronDown, MessageSquare, Ticket } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useFanExperience } from "@/components/auth/fan-experience-provider"
-import { FAN_LEVELS, FAN_POINTS } from "@/lib/fan-experience"
+import { FAN_LEVELS, FAN_POINTS, type FanExperience } from "@/lib/fan-experience"
 
-export default function FanExperienceCard() {
-  const { experience, unavailable } = useFanExperience()
+export default function FanExperienceCard({ initialExperience }: { initialExperience?: FanExperience | null }) {
+  const { experience: liveExperience, unavailable } = useFanExperience()
+  const experience = liveExperience ?? initialExperience ?? null
   return <Card className="overflow-hidden border-purple-200 bg-white shadow-sm">
     <CardHeader className="bg-purple-50 pb-4">
       <CardTitle className="flex items-center gap-2 text-lg"><Award className="h-5 w-5 text-purple-600" aria-hidden="true" />팬 경험치</CardTitle>
     </CardHeader>
     <CardContent className="pt-5">
-      {unavailable ? <p role="status" className="text-sm leading-6 text-amber-800">경험치 조회가 잠시 지연되고 있어요. 잠시 후 다시 방문해주세요.</p> : !experience ? <p role="status" className="text-sm text-gray-500">내 팬 경험치를 불러오고 있어요.</p> : <>
+      {unavailable && !experience ? <p role="status" className="text-sm leading-6 text-amber-800">경험치 조회가 잠시 지연되고 있어요. 잠시 후 다시 방문해주세요.</p> : !experience ? <p role="status" className="text-sm text-gray-500">내 팬 경험치를 불러오고 있어요.</p> : <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-purple-100 px-3 py-1.5 text-base font-semibold text-purple-700">{experience.level}</span>
           <p className="text-2xl font-bold text-gray-900">{experience.totalXp.toLocaleString("ko-KR")} <span className="text-sm font-medium text-gray-500">XP</span></p>

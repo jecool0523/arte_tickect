@@ -46,7 +46,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
                   <Link
                     key={musical.id}
                     href={`/performances/${musical.id}`}
-                    className="group w-[48%] max-w-48 shrink-0 snap-start rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 sm:max-w-52"
+                    className="group w-[38%] max-w-40 shrink-0 snap-start rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                   >
                     <div className="relative aspect-[620/877] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
                       <Image
@@ -54,7 +54,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
                         alt=""
                         fill
                         unoptimized
-                        sizes="(min-width: 640px) 208px, 48vw"
+                        sizes="(min-width: 640px) 160px, 38vw"
                         className="object-cover"
                       />
                       {index === 0 && <Badge className="arte-featured-badge absolute left-2 top-2 bg-red-500 text-xs text-white">HOT</Badge>}
@@ -71,6 +71,8 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
             )}
           </section>
 
+          <HomeRecentReview musicals={musicals} />
+
           <section aria-labelledby="home-info-heading" className="space-y-3 border-t border-gray-200 px-4 pb-8 pt-5 dark:border-gray-800 sm:px-6">
             <h2 id="home-info-heading" className="text-xl font-bold text-gray-900 dark:text-white">이용 안내</h2>
             <Button asChild size="lg" className="w-full rounded-lg bg-purple-600 font-semibold text-white shadow-md hover:bg-purple-700">
@@ -84,7 +86,6 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
               좌석별 시야
               <ChevronRight aria-hidden="true" className="ml-auto size-4 text-gray-500 dark:text-gray-400" />
             </Link>
-            <HomeRecentReview />
             <a
               href={arteIntroUrl}
               className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 text-left shadow-lg shadow-gray-200 transition-all active:scale-[0.99] dark:shadow-none"

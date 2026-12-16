@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
+import SitePageShell from "@/components/site-page-shell"
 import { getSeatView } from "@/lib/seat-view"
 import { getPublishedMusicals } from "@/lib/server/performances"
 
@@ -11,11 +12,9 @@ export default async function SeatViewsPage() {
   const musicals = (await getPublishedMusicals()).filter(({ id, venue }) => getSeatView(id, venue))
 
   return (
-    <main className="mx-auto min-h-dvh max-w-3xl space-y-5 px-4 py-6 sm:px-6">
-      <Link href="/" className="text-sm font-medium text-purple-700 underline underline-offset-4 dark:text-purple-300">홈으로 돌아가기</Link>
-      <header>
-        <h1 className="text-2xl font-bold">좌석별 시야</h1>
-        <p className="mt-1 text-sm text-muted-foreground">공연을 선택해 좌석에서 바라본 무대 사진을 확인하세요.</p>
+    <SitePageShell title="좌석별 시야" active="home" backHref="/" backLabel="홈으로 돌아가기">
+      <header className="mb-5">
+        <p className="text-sm text-muted-foreground">공연을 선택해 좌석에서 바라본 무대 사진을 확인하세요.</p>
       </header>
       {musicals.length ? (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">
@@ -34,6 +33,6 @@ export default async function SeatViewsPage() {
       ) : (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">아직 등록된 좌석 시야 사진이 없습니다.</p>
       )}
-    </main>
+    </SitePageShell>
   )
 }

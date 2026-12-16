@@ -22,6 +22,24 @@ interface MusicalDetailProps {
 const tabs = ["공연정보", "캐스트", "기대평/관람후기"] as const
 type DetailTab = (typeof tabs)[number]
 
+function compactNameLength(value: string) {
+  return Array.from(value.replace(/\s/g, "")).length
+}
+
+function castRoleClass(name: string) {
+  const length = compactNameLength(name)
+  if (length >= 8) return "text-[10px] leading-[1.3]"
+  if (length >= 6) return "text-[11px] leading-[1.3]"
+  return "text-xs leading-[1.35]"
+}
+
+function castNameClass(name: string) {
+  const length = compactNameLength(name)
+  if (length >= 8) return "text-sm leading-snug"
+  if (length >= 6) return "text-[15px] leading-snug"
+  return "text-base leading-snug"
+}
+
 export default function MusicalDetail({
   musicalInfo,
   onNavigateBack,
@@ -52,8 +70,8 @@ export default function MusicalDetail({
                 </div>
               )}
             </div>
-            <p className="mt-2 text-sm font-medium text-gray-900 dark:text-white">{castMember.actor}</p>
-            <p className="text-xs text-gray-600 dark:text-gray-400">{castMember.name}</p>
+            <p className="mt-2 break-words text-sm font-medium text-gray-900 dark:text-white">{castMember.actor}</p>
+            <p className={`mx-auto mt-0.5 max-w-full break-words text-center text-gray-600 dark:text-gray-400 ${castRoleClass(castMember.name)}`}>{castMember.name}</p>
           </div>
         ))}
       </div>
@@ -78,9 +96,9 @@ export default function MusicalDetail({
                     </div>
                   )}
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-900 dark:text-white">{castMember.name}</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{castMember.actor}</p>
+                <div className="min-w-0 flex-1">
+                  <h4 className={`break-words font-bold text-gray-900 dark:text-white ${castNameClass(castMember.name)}`}>{castMember.name}</h4>
+                  <p className="break-words text-sm text-gray-600 dark:text-gray-400">{castMember.actor}</p>
                 </div>
               </div>
               {castMember.intro && (
