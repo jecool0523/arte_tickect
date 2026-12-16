@@ -74,11 +74,12 @@ const defaults = [{ id: "toctoc", title: "Original" }]
 const live = load("lib/server/performances.ts", {
   "server-only": {}, "next/cache": cacheMock,
   "@/data/musicals": { getAllMusicals: () => defaults },
+  "@/lib/musical-config": load("lib/musical-config.ts", {}),
   "@/lib/performance-settings": settings,
   "@/lib/server/supabase-admin": { createServerClient: () => ({ from(table) {
     assert.equal(table, "performance_settings")
     return { select: async columns => {
-      assert.equal(columns, "musical_id, details", "Only public presentation data is cached")
+      assert.equal(columns, "musical_id, details, cast_members", "Only public presentation data is cached")
       reads++; return { data: rows, error: dbError }
     } }
   } }) },

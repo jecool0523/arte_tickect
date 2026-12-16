@@ -127,6 +127,10 @@ assert.ok(nodes(tree).some(node => node.type === "Icon:Minimize2"))
 tree = render(seatHarness, () => Window({ ...seatProps, unavailableSeats: { "1층": { VIP: [seat.id] } } }))
 const unavailable = find(tree, node => node.type === "button" && node.props.title?.includes("예매 완료"))
 assert.equal(unavailable.props.disabled, true); unavailable.props.onClick(); assert.equal(clicked.length, 2)
+tree = render(seatHarness, () => Window({ ...seatProps, connectionStatus: "error" }))
+const unchecked = find(tree, node => node.type === "button" && node.props.title?.includes("좌석 현황 확인 필요"))
+assert.equal(unchecked.props.disabled, true); unchecked.props.onClick(); assert.equal(clicked.length, 2)
+assert.equal(find(tree, node => node.type === "UI:Button" && node.props.onClick === seatProps.onConfirm).props.disabled, true)
 
 const SeatRoute = load(path.join(root, "components/seat-selection-route-page.tsx")).default
 context.updateDraft("rent", { selectedSeats: [seat.id, "F1-VIP-R01-L02", "F1-VIP-R01-L03"], seatGrade: "VIP",

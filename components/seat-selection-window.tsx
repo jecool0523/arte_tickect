@@ -28,7 +28,7 @@ interface SeatSelectionWindowProps {
     total_seats_booked: number
     unique_students: number
   }
-  connectionStatus: "connected" | "demo" | "error"
+  connectionStatus: "connected" | "loading" | "error"
   selectedSeatGrade: string
   onBack: () => void
   onConfirm: () => void
@@ -89,15 +89,17 @@ export default function SeatSelectionWindow({
     const status = getSeatStatus(seat)
     const gradeInfo = getGradeInfo(seat.grade)
     const availableClass = gradeInfo?.color ?? "bg-gray-100 border-gray-300"
+    const unchecked = connectionStatus !== "connected" && status === "available"
+    const disabled = status === "unavailable" || unchecked
 
     return (
       <button
         key={seat.id}
         type="button"
-        title={`${seat.label} - ${status === "unavailable" ? "예매 완료" : status === "selected" ? "선택됨" : "선택 가능"}`}
+        title={`${seat.label} - ${status === "unavailable" ? "예매 완료" : status === "selected" ? "선택됨" : unchecked ? "좌석 현황 확인 필요" : "선택 가능"}`}
         aria-pressed={status === "selected"}
-        onClick={() => status !== "unavailable" && onSeatClick(seat.id, seat.grade)}
-        disabled={status === "unavailable"}
+        onClick={() => !disabled && onSeatClick(seat.id, seat.grade)}
+        disabled={disabled}
         className={`h-8 w-8 shrink-0 rounded-md border-2 text-xs font-bold transition-all ${
           status === "selected"
             ? "scale-110 border-purple-600 bg-purple-500 text-white shadow-lg"
@@ -129,7 +131,7 @@ export default function SeatSelectionWindow({
           <div className="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-xs">
             <div className="flex items-center gap-1">
               <div className={`h-2 w-2 rounded-full ${connectionStatus === "connected" ? "bg-green-500" : "bg-red-500"}`} />
-              <span className="text-gray-600">{connectionStatus === "connected" ? "실시간" : "오프라인"}</span>
+              <span className="text-gray-600" role="status">{connectionStatus === "connected" ? "실시간" : connectionStatus === "loading" ? "좌석 현황 확인 중" : "좌석 현황 재확인 중"}</span>
             </div>
             <div className="flex gap-3">
               <span className="text-gray-700">
@@ -337,7 +339,7 @@ export default function SeatSelectionWindow({
             <Button onClick={onBack} variant="outline" className="flex-1 border-gray-300 bg-transparent py-5 text-sm font-semibold text-gray-700">
               이전
             </Button>
-            <Button onClick={onConfirm} disabled={selectedSeats.length === 0} className="flex-1 bg-purple-600 py-5 text-sm font-semibold text-white hover:bg-purple-700">
+            <Button onClick={onConfirm} disabled={connectionStatus !== "connected" || selectedSeats.length === 0} className="flex-1 bg-purple-600 py-5 text-sm font-semibold text-white hover:bg-purple-700">
               <Check className="mr-1.5 h-4 w-4" />
               좌석 선택 완료 ({selectedSeats.length}매)
             </Button>

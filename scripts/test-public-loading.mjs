@@ -19,6 +19,7 @@ test("home restores the full-screen logo intro while respecting reduced motion",
   assert.match(css, /\.splash\s*\{\s*display:\s*none/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*position:\s*fixed/)
   assert.match(css, /@keyframes draw-logo/)
+  assert.doesNotMatch(css, /:focus-within\s*>\s*\.splash\s*\{[^}]*display:\s*none/, "Moving focus into or out of the notice must not reset the CSS animation")
   assert.match(css, /@keyframes splash-exit[\s\S]*visibility:\s*hidden/)
 })
 
@@ -44,11 +45,12 @@ function harness() {
     "server-only": {}, "next/cache": { unstable_cache: fn => fn, revalidateTag() {} },
     "next/server": { after: task => pending.push(task) },
     "@/data/musicals": { getAllMusicals: () => defaults },
+    "@/lib/musical-config": load("lib/musical-config.ts"),
     "@/lib/performance-settings": { performanceDetailsSchema: { safeParse: data => ({ success: Boolean(data), data }) } },
     "@/lib/server/supabase-admin": { createServerClient: () => ({ from(table) {
       assert.equal(table, "performance_settings")
       return { select(columns) {
-        assert.equal(columns, "musical_id, details")
+        assert.equal(columns, "musical_id, details, cast_members")
         return { abortSignal(value) { signal = value; return this }, then(resolve, reject) { reads++; return response().then(resolve, reject) } }
       } }
     } }) },
@@ -91,10 +93,14 @@ test("Jekyll and Hyde is not bundled as a fallback performance", () => {
 
 test("cold public pages load database-only performances and coalesce the first reads", async () => {
   const h = harness()
-  h.resolve(async () => ({ data: [{ musical_id: "jekyll-and-hyde", details: { title: "DB 공연" } }] }))
+  h.resolve(async () => ({ data: [{ musical_id: "jekyll-and-hyde", details: { title: "DB 공연" }, cast_members: [{ name: "이야기꾼", actor: "조경윤" }, { name: "로우저", actor: "곽승현", intro: "실패한 음악가" }] }] }))
   const [list, detail] = await Promise.all([h.live.getPublishedMusicals(), h.live.getPublishedMusical("jekyll-and-hyde")])
   assert.equal(list[0].title, "DB 공연")
   assert.equal(detail.title, "DB 공연")
+  assert.deepEqual(detail.cast, [
+    { name: "이야기꾼", actor: "조경윤", intro: "" },
+    { name: "로우저", actor: "곽승현", intro: "실패한 음악가" },
+  ])
   assert.deepEqual(detail.seatGrades, [])
   assert.equal(h.reads, 1)
 })

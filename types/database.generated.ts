@@ -147,21 +147,69 @@ export type Database = {
         }
         Relationships: []
       }
+      jekyll_and_hyde_bookings: {
+        Row: {
+          booking_date: string
+          created_at: string | null
+          id: number
+          is_presale: boolean
+          name: string
+          seat_grade: string
+          selected_seats: string[]
+          special_request: string | null
+          status: string
+          student_id: string
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          booking_date?: string
+          created_at?: string | null
+          id?: number
+          is_presale?: boolean
+          name: string
+          seat_grade: string
+          selected_seats: string[]
+          special_request?: string | null
+          status?: string
+          student_id: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          booking_date?: string
+          created_at?: string | null
+          id?: number
+          is_presale?: boolean
+          name?: string
+          seat_grade?: string
+          selected_seats?: string[]
+          special_request?: string | null
+          status?: string
+          student_id?: string
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       performance_settings: {
         Row: {
           booking_period_musical_id: string | null
+          cast_members: Json | null
           details: NonNullable<Json>
           musical_id: string
           updated_at: string
         }
         Insert: {
           booking_period_musical_id?: never
+          cast_members?: Json | null
           details: NonNullable<Json>
           musical_id: string
           updated_at?: string
         }
         Update: {
           booking_period_musical_id?: never
+          cast_members?: Json | null
           details?: NonNullable<Json>
           musical_id?: string
           updated_at?: string

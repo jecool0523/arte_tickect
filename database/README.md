@@ -44,6 +44,20 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261215020052 / jekyll_and_hyde_catalog` ([검토 SQL](changes/jekyll-and-hyde-catalog.sql)): 지킬 앤 하이드를 `public.performance_settings`에 등록했습니다. 관리자 공연 정보 저장 RPC를 그대로 사용하며, 이 공연에는 예매 기간이 없습니다. 기존 세 공연의 예매 기간과 외래 키 보호는 유지합니다.
 
+## 2026-12-16 추가 적용 이력
+
+- `20261216010900 / jekyll_and_hyde_booking_period` ([검토 SQL](changes/jekyll-and-hyde-booking-period.sql)): 일반 예매 일정 데이터만 등록했습니다(한국 시간 12월 18일 18:00~12월 22일 23:59). 기간 행 수는 3건에서 4건으로 증가했습니다. 예매 백엔드와 좌석 설정은 추가하지 않았습니다.
+
+- `20261216011521 / jekyll_and_hyde_cast` ([검토 SQL](changes/jekyll-and-hyde-cast.sql)): 공연 정보와 분리된 `cast_members`에 배역·배우 12쌍을 순서대로 등록했습니다. 기존 공연 정보 저장 RPC는 이 목록을 덮어쓰지 않습니다.
+
+- `20261216013633 / jekyll_and_hyde_complete_cast` ([검토 SQL](changes/jekyll-and-hyde-complete-cast.sql)): 나머지 배역 네 쌍과 소개를 추가해 총 16쌍을 확인했습니다.
+
+- `20261216014944 / jekyll_and_hyde_booking` ([검토 SQL](changes/jekyll-and-hyde-booking.sql)): 기존 좌석 배치를 재사용하되 독립된 예약 테이블과 재고를 연결했습니다. 적용 직후 기존 통합 예약 522건, 신규 예약 0건, 소유자 RLS와 기존 기간 연결을 확인했습니다. 실제 예매 UI에는 앱 배포가 필요합니다.
+
+- `20261216015711 / jekyll_and_hyde_cast_intros` ([검토 SQL](changes/jekyll-and-hyde-cast-intros.sql)): 9개 소개를 정리하고 김승현의 배역을 존 알터 보도국장으로 수정했습니다. 등록 인원은 16명으로 유지했습니다.
+
+- `20261216015935 / jekyll_and_hyde_narrator_intro` ([검토 SQL](changes/jekyll-and-hyde-narrator-intro.sql)): 이야기꾼(조경윤)의 소개를 `???`로 표시합니다.
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.

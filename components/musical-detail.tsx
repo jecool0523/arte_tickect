@@ -83,9 +83,11 @@ export default function MusicalDetail({
                   <p className="text-sm text-gray-600 dark:text-gray-400">{castMember.actor}</p>
                 </div>
               </div>
-              <div className="rounded border-l-4 border-purple-500 bg-gray-50 p-3 dark:bg-gray-800">
-                <p className="text-sm italic text-gray-700 dark:text-gray-300">&ldquo;{castMember.intro}&rdquo;</p>
-              </div>
+              {castMember.intro && (
+                <div className="rounded border-l-4 border-purple-500 bg-gray-50 p-3 dark:bg-gray-800">
+                  <p className="text-sm italic text-gray-700 dark:text-gray-300">&ldquo;{castMember.intro}&rdquo;</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         ))}

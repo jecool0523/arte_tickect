@@ -5,6 +5,7 @@ export const reservationSources = [
   { id: "dead-poets-society", table: "dead_poets_society_bookings", title: "죽은 시인의 사회" },
   { id: "rent", table: "rent_bookings", title: "RENT" },
   { id: "toctoc", table: "toctoc_bookings", title: "TOC TOC" },
+  { id: "jekyll-and-hyde", table: "jekyll_and_hyde_bookings", title: "지킬 앤 하이드" },
   { id: "legacy", table: "arte_musical_tickets", title: "아르떼 이전 공연" },
 ] as const
 

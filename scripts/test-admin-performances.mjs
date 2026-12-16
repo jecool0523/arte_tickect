@@ -55,13 +55,16 @@ liveRows=[{musical_id:"toctoc",details:{title:"invalid incomplete data"}}]
 assert.notEqual((await live.getLiveMusical("toctoc")).title,"invalid incomplete data","Invalid overrides preserve the original show")
 assert.equal((await live.getLiveMusicals()).some(({ id }) => id === "jekyll-and-hyde"), false, "Catalog-only performance is absent without a database row")
 liveRows.push({ musical_id: "jekyll-and-hyde", details: { ...details, title: "DB 공연" } })
-assert.equal((await live.getLiveMusicals(true))[0].title, "DB 공연", "New performances come from the same settings table")
+const [publishedJekyll] = await live.getLiveMusicals(true)
+assert.equal(publishedJekyll.title, "DB 공연", "New performances come from the same settings table")
+assert.deepEqual(publishedJekyll.seatGrades, (await live.getLiveMusical("dead-poets-society")).seatGrades, "Jekyll uses exactly the existing seat grades")
 rate={allowed:true}
-const catalog = { musicalId: "jekyll-and-hyde", details, startTime: null, endTime: null }
-assert.equal((await route.PATCH(request(catalog))).status,200)
+const jekyll = { ...valid, musicalId: "jekyll-and-hyde" }
+assert.equal((await route.PATCH(request(jekyll))).status,200)
 assert.equal(writes.at(-1).name,"save_admin_performance")
-assert.equal(writes.at(-1).args.p_start,null)
-assert.equal(writes.at(-1).args.p_end,null)
-assert.equal((await route.PATCH(request({...valid,musicalId:catalog.musicalId}))).status,400)
+assert.equal(writes.at(-1).args.p_musical_id,jekyll.musicalId)
+assert.equal(writes.at(-1).args.p_start,jekyll.startTime)
+assert.equal(writes.at(-1).args.p_end,jekyll.endTime)
+assert.equal((await route.PATCH(request({...jekyll,startTime:null,endTime:null}))).status,400)
 assert.equal((await route.PATCH(request({...valid,startTime:null,endTime:null}))).status,400)
 console.log("Admin API auth, ordinary-user denial, schema validation, atomic session RPC, private cache, rate limits and Korea-time conversion passed.")

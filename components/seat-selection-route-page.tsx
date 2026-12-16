@@ -41,7 +41,7 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
     return () => { cancelled = true }
   }, [draft.accessGranted, hydrated, musical.id, router, toast])
   const [unavailableSeats, setUnavailableSeats] = useState<Record<string, Record<string, string[]>>>(createEmptyUnavailableSeats())
-  const [connectionStatus, setConnectionStatus] = useState<"connected" | "demo" | "error">("connected")
+  const [connectionStatus, setConnectionStatus] = useState<"connected" | "loading" | "error">("loading")
   const [statistics, setStatistics] = useState({ total_bookings: 0, total_seats_booked: 0, unique_students: 0 })
 
   useEffect(() => {
@@ -63,12 +63,12 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
         if (!response.ok) throw new Error("seat status unavailable")
         const data = await response.json()
         if (cancelled) return
+        if (!data.success || data.needsSetup) throw new Error("seat status unavailable")
         setUnavailableSeats(data.unavailableSeats || createEmptyUnavailableSeats())
         setStatistics(data.statistics || { total_bookings: 0, total_seats_booked: 0, unique_students: 0 })
-        setConnectionStatus(data.success && !data.needsSetup ? "connected" : "error")
+        setConnectionStatus("connected")
       } catch {
         if (!cancelled) {
-          setUnavailableSeats(createEmptyUnavailableSeats())
           setConnectionStatus("error")
         }
       }

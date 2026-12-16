@@ -39,12 +39,7 @@ export type ProfileRow = GeneratedDatabase["public"]["Tables"]["profiles"]["Row"
 export type Database = {
   public: {
     Tables: {
-      performance_settings: {
-        Row: { musical_id: string; details: Json; updated_at: string }
-        Insert: { musical_id: string; details: Json; updated_at?: string }
-        Update: { details?: Json; updated_at?: string }
-        Relationships: []
-      }
+      performance_settings: GeneratedDatabase["public"]["Tables"]["performance_settings"]
       arte_musical_application_period: {
         Row: {
           id: number
@@ -96,6 +91,7 @@ export type Database = {
       }
       rent_bookings: BookingTable
       toctoc_bookings: BookingTable
+      jekyll_and_hyde_bookings: GeneratedDatabase["public"]["Tables"]["jekyll_and_hyde_bookings"]
       reviews: {
         Row: ReviewRow
         Insert: {

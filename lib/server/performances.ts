@@ -1,16 +1,29 @@
 import "server-only"
 import { revalidateTag, unstable_cache } from "next/cache"
 import { after } from "next/server"
+import { DEFAULT_MUSICAL_ID, isKnownMusicalId } from "@/lib/musical-config"
 import type { MusicalInfo } from "@/types/musical"
 import { getAllMusicals } from "@/data/musicals"
 import { createServerClient } from "@/lib/server/supabase-admin"
+import { z } from "zod"
 import { performanceDetailsSchema } from "@/lib/performance-settings"
+
+const castSchema = z.array(z.object({
+  name: z.string().trim().min(1).max(100),
+  actor: z.string().trim().min(1).max(100),
+  intro: z.string().trim().max(1000).default(""),
+})).max(100)
+
+function readCast(value: unknown) {
+  const parsed = castSchema.safeParse(value)
+  return parsed.success ? parsed.data : undefined
+}
 
 const settingsTag = "arte-public-performance-settings"
 
 async function readPerformanceSettings(signal?: AbortSignal) {
   // Only public presentation data: never cache accounts, permissions or inventory.
-  const query = createServerClient().from("performance_settings").select("musical_id, details")
+  const query = createServerClient().from("performance_settings").select("musical_id, details, cast_members")
   const { data, error } = await (signal ? query.abortSignal(signal) : query)
   if (error) throw new Error("Performance settings unavailable")
   return data
@@ -36,18 +49,21 @@ export function invalidatePerformanceSettings() {
 }
 
 function applyPerformanceSettings(defaults: MusicalInfo[], data: Awaited<ReturnType<typeof readPerformanceSettings>>) {
-  const byId = new Map(data?.map((row) => [row.musical_id, row.details]))
+  const byId = new Map(data?.map((row) => [row.musical_id, row]))
   const seeded = defaults.map((musical) => {
-    const parsed = performanceDetailsSchema.safeParse(byId.get(musical.id))
+    const row = byId.get(musical.id)
+    const parsed = performanceDetailsSchema.safeParse(row?.details)
     byId.delete(musical.id)
-    return parsed.success ? { ...musical, ...parsed.data } : musical
+    const cast = readCast(row?.cast_members) ?? musical.cast
+    return parsed.success ? { ...musical, ...parsed.data, cast } : { ...musical, cast }
   })
   // A catalog-only performance exists only when its database row exists.
+  const sharedGrades = defaults.find(({ id }) => id === DEFAULT_MUSICAL_ID)?.seatGrades ?? []
   const published: MusicalInfo[] = []
-  for (const [id, details] of byId) {
+  for (const [id, { details, cast_members }] of byId) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) continue
     const parsed = performanceDetailsSchema.safeParse(details)
-    if (parsed.success) published.push({ id, ...parsed.data, cast: [], highlights: [], seatGrades: [] })
+    if (parsed.success) published.push({ id, ...parsed.data, cast: readCast(cast_members) ?? [], highlights: [], seatGrades: isKnownMusicalId(id) ? sharedGrades : [] })
   }
   return [...published, ...seeded]
 }

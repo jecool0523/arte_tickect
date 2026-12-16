@@ -43,6 +43,7 @@ begin
   select count(*) into v_count from public.all_reservations;
   if v_count <> (select count(*) from public.dead_poets_society_bookings)+(select count(*) from public.rent_bookings)
       +(select count(*) from public.toctoc_bookings)+(select count(*) from public.arte_musical_tickets)
+      +(select count(*) from public.jekyll_and_hyde_bookings)
     then raise exception 'all_reservations row count mismatch'; end if;
   if not exists(select 1 from pg_class where oid='public.all_reservations'::regclass and 'security_invoker=true'=any(reloptions))
     then raise exception 'all_reservations must be security_invoker'; end if;

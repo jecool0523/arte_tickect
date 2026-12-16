@@ -12,6 +12,9 @@ export const MUSICAL_DATABASE_CONFIG = {
   toctoc: {
     bookingTable: "toctoc_bookings",
   },
+  "jekyll-and-hyde": {
+    bookingTable: "jekyll_and_hyde_bookings",
+  },
 } as const
 
 export const FLOOR_1 = "1\uce35"

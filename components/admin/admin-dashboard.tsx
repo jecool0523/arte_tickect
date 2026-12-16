@@ -34,6 +34,7 @@ type BookingStats = {
   dead_poets_society: { total_bookings: number; total_seats: number; unique_users: number }
   rent: { total_bookings: number; total_seats: number; unique_users: number }
   toctoc: { total_bookings: number; total_seats: number; unique_users: number }
+  jekyll_and_hyde: { total_bookings: number; total_seats: number; unique_users: number }
   periods: { musical_name: string; start_time: string; end_time: string }[]
 }
 
@@ -331,13 +332,14 @@ export default function AdminDashboard() {
               </div>
             ) : bookingStats ? (
               <>
-                <div className="grid gap-4 md:grid-cols-3">
-                  {[
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  {([
                     { key: "dead_poets_society", title: "죽은 시인의 사회", icon: Users },
                     { key: "rent", title: "RENT", icon: Ticket },
                     { key: "toctoc", title: "TOC TOC", icon: UserPlus },
-                  ].map(({ key, title, icon: Icon }) => {
-                    const stat = bookingStats[key as keyof typeof bookingStats] as { total_bookings: number; total_seats: number; unique_users: number }
+                    { key: "jekyll_and_hyde", title: "지킬 앤 하이드", icon: Ticket },
+                  ] as const).map(({ key, title, icon: Icon }) => {
+                    const stat = bookingStats[key]
                     return (
                       <Card key={key}>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">

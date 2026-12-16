@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server"
 import { createServerClient } from "@/lib/server/supabase-admin"
 import {
-  EMPTY_SEAT_STATISTICS,
   buildUnavailableSeats,
-  createEmptyUnavailableSeats,
   getBookingTableName,
   summarizeBookings,
 } from "@/lib/musical-config"
@@ -15,6 +13,10 @@ const headers = {
   "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
   Pragma: "no-cache",
   Expires: "0",
+}
+
+function inventoryUnavailable() {
+  return NextResponse.json({ success: false, error: "좌석 현황을 확인하지 못했습니다. 잠시 후 다시 시도해주세요." }, { status: 503, headers })
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ musicalId: string }> }) {
@@ -34,15 +36,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mus
 
     if (error) {
       console.error("Seat status query failed", { code: error.code })
-      return NextResponse.json(
-        {
-          success: true,
-          unavailableSeats: createEmptyUnavailableSeats(),
-          statistics: EMPTY_SEAT_STATISTICS,
-          message: "Could not load reserved seats. All seats are shown as selectable.",
-        },
-        { headers },
-      )
+      return inventoryUnavailable()
     }
 
     return NextResponse.json(
@@ -57,14 +51,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mus
     )
   } catch {
     console.error("Seat status load failed")
-    return NextResponse.json(
-      {
-        success: true,
-        unavailableSeats: createEmptyUnavailableSeats(),
-        statistics: EMPTY_SEAT_STATISTICS,
-        message: "Server error while loading seat status. All seats are shown as selectable.",
-      },
-      { headers },
-    )
+    return inventoryUnavailable()
   }
 }

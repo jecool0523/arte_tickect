@@ -55,7 +55,8 @@ savedProfile = { ...savedProfile, display_name: "테스트", student_id: "1323",
 assert.match(renderToStaticMarkup(await Page()), /내 예약 내역 보기/)
 assert.match(renderToStaticMarkup(await Page()), /data-component="arte-membership-card"/)
 assert.equal(syncCalls, 2)
-assert.equal(reads.filter((r) => r.column === "user_id").length, 8)
+const bookingTables = ["dead_poets_society_bookings", "rent_bookings", "toctoc_bookings", "jekyll_and_hyde_bookings", "arte_musical_tickets"]
+assert.deepEqual(reads.filter((r) => r.column === "user_id").map((r) => r.table), [...bookingTables, ...bookingTables])
 assert.doesNotMatch(renderToStaticMarkup(await Page()), /관리자 · 공연 관리/)
 isAdmin = true
 assert.match(renderToStaticMarkup(await Page()), /관리자 · 공연 관리/)
@@ -73,7 +74,7 @@ releaseRole(); releaseProfile()
 await new Promise(setImmediate)
 assert.deepEqual(events, ["role", "profile", "sync"], "No booking read races the legacy booking sync")
 releaseSync(); await pendingPage
-assert.equal(events.filter(event => event === "booking").length, 4)
+assert.equal(events.filter(event => event === "booking").length, bookingTables.length)
 roleGate = null; profileGate = null; syncGate = null
 const Login = load("app/login/page.tsx", { ...mocks, "next/navigation": { redirect: (location) => { throw new Error(`REDIRECT:${location}`) } } }).default
 savedProfile = null

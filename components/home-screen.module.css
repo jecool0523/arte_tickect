@@ -22,10 +22,6 @@
     animation: splash-exit 480ms ease-in-out var(--exit-delay) both;
   }
 
-  :focus-within > .splash {
-    display: none;
-  }
-
   .splashLogo {
     width: clamp(7rem, 25vw, 9rem);
     height: auto;
