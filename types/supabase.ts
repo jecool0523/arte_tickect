@@ -2,6 +2,7 @@
 import type { Database as GeneratedDatabase } from "./database.generated"
 import type { MembershipState, AdminMembershipRequest } from "./admin-membership"
 import type { SupportInquiryPage } from "./support"
+import type { ReferralLink, ReferralLinkInfo } from "./referral"
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -148,6 +149,11 @@ export type Database = {
       submit_arte_membership_request: { Args: { p_user_id: string; p_is_member: boolean }; Returns: { success: boolean; code?: string; state?: MembershipState } }
       list_arte_admin_requests: { Args: { p_admin_id: string }; Returns: { success: boolean; code?: string; requests?: AdminMembershipRequest[]; total?: number } }
       review_arte_admin_request: { Args: { p_admin_id: string; p_request_id: string; p_approve: boolean }; Returns: { success: boolean; code?: string; status?: string } }
+      create_arte_referral_link: { Args: { p_admin_id: string; p_label: string; p_max_uses?: number | null }; Returns: { success: boolean; code?: string; link?: ReferralLink } }
+      list_arte_referral_links: { Args: { p_admin_id: string }; Returns: { success: boolean; code?: string; links?: ReferralLink[] } }
+      set_arte_referral_link_active: { Args: { p_admin_id: string; p_link_id: string; p_is_active: boolean }; Returns: { success: boolean; code?: string; link?: ReferralLink } }
+      get_arte_referral_link_info: { Args: { p_token: string }; Returns: ReferralLinkInfo }
+      redeem_arte_referral: { Args: { p_user_id: string; p_token: string }; Returns: { success: boolean; code?: string; alreadyRedeemed?: boolean } }
       get_account_fan_activity: { Args: { p_user_id: string }; Returns: Json }
       record_account_fan_visit: { Args: { p_user_id: string }; Returns: Json }
       create_account_review: {

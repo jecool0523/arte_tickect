@@ -7,13 +7,11 @@ import type { SeatViewLayout } from "@/lib/seat-view"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  FLOOR_OPTIONS,
+  SEAT_SECTIONS,
   getSeatDisplayLabel,
   getSeatRows,
-  getSeatSectionsByFloor,
   type SeatCell,
 } from "@/lib/seat-map"
-import { FLOOR_1, type SeatFloor } from "@/lib/musical-config"
 import type { SeatGrade } from "@/types/musical"
 import { useFullscreen } from "@/hooks/use-fullscreen"
 
@@ -55,7 +53,6 @@ export default function SeatSelectionWindow({
   seatViewLayout,
 }: SeatSelectionWindowProps) {
   const [previewSeatId, setPreviewSeatId] = useState<string | null>(null)
-  const [selectedFloor, setSelectedFloor] = useState<SeatFloor>(FLOOR_1)
   const [zoomLevel, setZoomLevel] = useState(0.7)
   const [isZoomMenuOpen, setIsZoomMenuOpen] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -70,7 +67,7 @@ export default function SeatSelectionWindow({
     })
 
     return () => window.cancelAnimationFrame(frame)
-  }, [selectedFloor, zoomLevel])
+  }, [zoomLevel])
 
   const getGradeInfo = (grade: string) => seatGrades.find((seatGrade) => seatGrade.grade === grade)
 
@@ -151,22 +148,7 @@ export default function SeatSelectionWindow({
       <main className="flex-1 overflow-hidden">
         <div className="flex h-full flex-col">
           <div className="shrink-0 border-b border-gray-200 bg-white px-3 py-2">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-100 p-0.5">
-                {FLOOR_OPTIONS.map((floor) => (
-                  <button
-                    key={floor.id}
-                    type="button"
-                    onClick={() => setSelectedFloor(floor.id)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
-                      selectedFloor === floor.id ? "bg-purple-600 text-white shadow-md" : "text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    {floor.label}
-                  </button>
-                ))}
-              </div>
-
+            <div className="mb-2 flex items-center justify-end gap-2">
               <div className="flex items-center gap-1">
                 <Button size="sm" variant="ghost" onClick={() => handleZoomChange(zoomLevel - 0.1)} className="h-7 w-7 p-0">
                   <ZoomOut className="h-3.5 w-3.5" />
@@ -254,7 +236,7 @@ export default function SeatSelectionWindow({
                 </div>
 
                 <div className="flex flex-col items-center gap-10">
-                  {getSeatSectionsByFloor(selectedFloor).map((section) => {
+                  {SEAT_SECTIONS.map((section) => {
                     const gradeInfo = getGradeInfo(section.grade)
 
                     return (
@@ -263,7 +245,7 @@ export default function SeatSelectionWindow({
                         <div className={`h-6 w-6 rounded border-2 ${gradeInfo?.color ?? "bg-gray-100 border-gray-300"}`} />
                         <div>
                           <h2 className="text-base font-bold text-gray-900">
-                            {section.floor} - {section.title}
+                            {section.title}
                           </h2>
                           <p className="text-xs text-gray-600">{gradeInfo?.description}</p>
                         </div>

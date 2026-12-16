@@ -10,6 +10,7 @@ BEGIN
     ('ArteApprovalTestNameOnly','박동우','9911'),
     ('ArteApprovalTestDuplicate','박동우','9912'),
     ('ArteApprovalTestWrong','김예성','9999'),
+    ('ArteApprovalTestPrefix','2323장현중','2323'),
     ('ArteApprovalTestReject','김청휘','1205')
   ) AS fixtures(username,display_name,student_id) LOOP
     v_id := gen_random_uuid();
@@ -22,7 +23,7 @@ BEGIN
 END $$;
 SET LOCAL ROLE service_role;
 DO $$
-DECLARE admin_id uuid; member_id uuid; stale_id uuid; named_id uuid; duplicate_id uuid; wrong_id uuid; reject_id uuid; request_id uuid; result jsonb;
+DECLARE admin_id uuid; member_id uuid; stale_id uuid; named_id uuid; duplicate_id uuid; wrong_id uuid; reject_id uuid; prefix_id uuid; request_id uuid; result jsonb;
 BEGIN
   SELECT id INTO admin_id FROM public.profiles WHERE username='ArteApprovalTestAdmin';
   SELECT id INTO member_id FROM public.profiles WHERE username='ArteApprovalTestMember';
@@ -31,7 +32,12 @@ BEGIN
   SELECT id INTO duplicate_id FROM public.profiles WHERE username='ArteApprovalTestDuplicate';
   SELECT id INTO wrong_id FROM public.profiles WHERE username='ArteApprovalTestWrong';
   SELECT id INTO reject_id FROM public.profiles WHERE username='ArteApprovalTestReject';
+  SELECT id INTO prefix_id FROM public.profiles WHERE username='ArteApprovalTestPrefix';
   IF public.get_arte_membership_state(wrong_id)->>'eligible' <> 'false' THEN RAISE EXCEPTION 'Wrong student ID was eligible'; END IF;
+  IF public.get_arte_membership_state(prefix_id)->>'eligible' <> 'true' THEN RAISE EXCEPTION 'Prefixed display name was not eligible'; END IF;
+  IF public.submit_arte_membership_request(prefix_id,true)#>>'{state,status}' <> 'pending' THEN RAISE EXCEPTION 'Prefixed display name request failed'; END IF;
+  SELECT id INTO request_id FROM private.arte_admin_requests WHERE user_id=prefix_id;
+  IF public.review_arte_admin_request(admin_id,request_id,true)->>'success' <> 'true' THEN RAISE EXCEPTION 'Prefixed display name approval failed'; END IF;
   IF public.submit_arte_membership_request(wrong_id,true)->>'code' <> 'NOT_ELIGIBLE' THEN RAISE EXCEPTION 'Ineligible submission accepted'; END IF;
   IF public.get_arte_membership_state(member_id)->>'status' <> 'unanswered' THEN RAISE EXCEPTION 'Initial state incorrect'; END IF;
   IF public.submit_arte_membership_request(member_id,false)#>>'{state,status}' <> 'declined' THEN RAISE EXCEPTION 'No answer not persisted'; END IF;

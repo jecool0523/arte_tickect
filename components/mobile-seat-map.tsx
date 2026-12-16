@@ -6,13 +6,11 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
-  FLOOR_OPTIONS,
+  SEAT_SECTIONS,
   getSeatDisplayLabel,
   getSeatRows,
-  getSeatSectionsByFloor,
   type SeatCell,
 } from "@/lib/seat-map"
-import { FLOOR_1, type SeatFloor } from "@/lib/musical-config"
 import type { SeatGrade } from "@/types/musical"
 
 interface MobileSeatMapProps {
@@ -38,7 +36,6 @@ export default function MobileSeatMap({
   connectionStatus,
   selectedSeatGrade,
 }: MobileSeatMapProps) {
-  const [selectedFloor, setSelectedFloor] = useState<SeatFloor>(FLOOR_1)
   const [zoomLevel, setZoomLevel] = useState(0.8)
 
   const getGradeInfo = (grade: string) => seatGrades.find((seatGrade) => seatGrade.grade === grade)
@@ -127,41 +124,24 @@ export default function MobileSeatMap({
         </Card>
       )}
 
-      <div className="flex items-center justify-between">
-        <div className="rounded-lg border border-gray-200 bg-gray-100 p-1">
-          {FLOOR_OPTIONS.map((floor) => (
-            <button
-              key={floor.id}
-              type="button"
-              onClick={() => setSelectedFloor(floor.id)}
-              className={`rounded-md px-4 py-2 text-sm font-semibold transition-all ${
-                selectedFloor === floor.id ? "bg-purple-600 text-white shadow-md" : "text-gray-700 hover:bg-gray-200"
-              }`}
-            >
-              {floor.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 p-1">
-          <Button size="sm" variant="outline" onClick={() => setZoomLevel(Math.max(0.6, zoomLevel - 0.1))} className="h-8 w-8 bg-white p-0">
-            <ZoomOut className="h-4 w-4" />
-          </Button>
-          <span className="px-2 text-sm font-medium text-gray-700">{Math.round(zoomLevel * 100)}%</span>
-          <Button size="sm" variant="outline" onClick={() => setZoomLevel(Math.min(1.2, zoomLevel + 0.1))} className="h-8 w-8 bg-white p-0">
-            <ZoomIn className="h-4 w-4" />
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setZoomLevel(0.8)} className="h-8 w-8 bg-white p-0">
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-        </div>
+      <div className="flex items-center justify-end gap-2 rounded-lg border border-gray-200 bg-gray-100 p-1">
+        <Button size="sm" variant="outline" onClick={() => setZoomLevel(Math.max(0.6, zoomLevel - 0.1))} className="h-8 w-8 bg-white p-0">
+          <ZoomOut className="h-4 w-4" />
+        </Button>
+        <span className="px-2 text-sm font-medium text-gray-700">{Math.round(zoomLevel * 100)}%</span>
+        <Button size="sm" variant="outline" onClick={() => setZoomLevel(Math.min(1.2, zoomLevel + 0.1))} className="h-8 w-8 bg-white p-0">
+          <ZoomIn className="h-4 w-4" />
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setZoomLevel(0.8)} className="h-8 w-8 bg-white p-0">
+          <RotateCcw className="h-4 w-4" />
+        </Button>
       </div>
 
       <Card className="border border-gray-200 bg-white">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-gray-900">
             <Theater className="h-5 w-5" />
-            {selectedFloor} 좌석 선택
+            좌석 선택
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -172,7 +152,7 @@ export default function MobileSeatMap({
               </div>
             </div>
 
-            {getSeatSectionsByFloor(selectedFloor).map((section) => {
+            {SEAT_SECTIONS.map((section) => {
               const gradeInfo = getGradeInfo(section.grade)
 
               return (

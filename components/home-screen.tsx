@@ -4,8 +4,7 @@ import { CheckCircle2, ChevronRight, Eye, Info, Ticket } from "lucide-react"
 import AppBottomNav from "@/components/app-bottom-nav"
 import HomeFeatureCarousel from "@/components/home-feature-carousel"
 import HomeRecentReview from "@/components/home-recent-review"
-import HomeSplash from "@/components/home-splash"
-import HomeVisitorNotice from "@/components/home-visitor-notice"
+import HomeIntro from "@/components/home-intro"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { arteIntroUrl } from "@/lib/arte-intro"
@@ -15,7 +14,7 @@ import type { MusicalInfo } from "@/types/musical"
 export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
   return (
     <div className="flex h-[100dvh] w-full flex-col bg-gray-50 dark:bg-gray-900">
-      <HomeSplash />
+      <HomeIntro />
       <header className="shrink-0 bg-gray-50 dark:bg-gray-900">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2 sm:px-6">
           <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
@@ -109,7 +108,6 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
         </div>
       </main>
 
-      <HomeVisitorNotice />
       <footer className="shrink-0 border-t border-gray-200 bg-gray-50/80 backdrop-blur-sm dark:border-gray-800 dark:bg-gray-900/80">
         <AppBottomNav active="home" />
       </footer>

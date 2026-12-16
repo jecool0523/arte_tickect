@@ -45,15 +45,16 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 공연 상세 → 예매 정보 → 좌석 선택 → API 제출 → 완료 화면 → 프로필 예약 목록. 초안/완료 화면 저장은 브라우저 상태이며 좌석 확정이나 권한 근거가 아닙니다. 선예매 코드는 제출하지 않습니다.
 
 1. 공연 ID 화이트리스트 및 로그인 계정 확인.
-2. 필수 프로필 완료와 요청 본문 검증. 신규 예약당 좌석 1~10개, 중복/등급 불일치 거부.
-3. 서버 호출 제한과 `getBookingAccess` 사전 확인. 공개 예매 기간 GET도 계정별 선예매 안내를 반환할 수 있어 개인 응답으로 취급합니다.
-4. `book_musical_seats`에 서버가 확인한 사용자 UUID 전달.
-5. DB가 프로필 → 기간 → 공연 예약 테이블 순서로 잠근 뒤 잠금 대기 이후 시각, 현재 권한, 부원 누적 선예매 수량, 좌석 충돌을 다시 확인.
-6. 동일 트랜잭션에서 소유자와 `is_presale`을 기록. 성공하면 예약 ID·일시·공유 토큰 등을 응답.
+2. 사이트 자체 브라우저 UI 요청만 허용: `Origin` 일치, `Sec-Fetch-Site: same-origin`(있을 때), 커스텀 헤더 `X-ARTE-Booking-Client: web`을 모두 요구하고 쿼리 문자열을 거부합니다. 외부 API·다른 사이트 요청은 `403 EXTERNAL_API_BLOCKED`입니다.
+3. 필수 프로필 완료와 요청 본문 검증. 신규 예약당 좌석 1~10개, 중복/등급 불일치 거부.
+4. 서버 호출 제한과 `getBookingAccess` 사전 확인. 공개 예매 기간 GET도 계정별 선예매 안내를 반환할 수 있어 개인 응답으로 취급합니다.
+5. `book_musical_seats`에 서버가 확인한 사용자 UUID 전달. 이 RPC는 `service_role` 전용이며 브라우저에서 Supabase로 직접 호출할 수 없습니다.
+6. DB가 프로필 → 기간 → 공연 예약 테이블 순서로 잠근 뒤 잠금 대기 이후 시각, 현재 권한, 부원 누적 선예매 수량, 좌석 충돌을 다시 확인.
+7. 동일 트랜잭션에서 소유자와 `is_presale`을 기록. 성공하면 예약 ID·일시·공유 토큰 등을 응답.
 
 사전 조회는 최종 승인으로 취급하지 않습니다. 좌석 충돌과 선예매 한도 초과는 409이며 한도 초과 시 입력을 보존해 수량을 줄일 수 있게 합니다. 기간 종료·권한 없음은 403, 설정/DB 조회 실패는 안전하게 차단합니다.
 
-승인된 부원의 2장 제한은 **공연별 유효 선예매 좌석 누적 수**입니다. 일반 예매는 제외하고 취소 시 반환합니다. 기존 수동 권한만 가진 비부원에게 부원 한도를 적용하지 않습니다. [선예매 상세](member-presale-two-tickets.md).
+승인된 부원의 3장 제한은 **공연별 유효 선예매 좌석 누적 수**입니다. 일반 예매는 제외하고 취소 시 반환합니다. 기존 수동 권한만 가진 비부원과 제시원 계정에는 부원 한도를 적용하지 않습니다. [선예매 상세](member-presale-two-tickets.md).
 
 ## API 지도
 
@@ -61,7 +62,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | --- | --- | --- |
 | `/api/booking-period/[musicalId]` | GET | 기간·계정별 선예매 안내 |
 | `/api/seats/[musicalId]` | GET | 예약 좌석·통계(단일 쿼리) |
-| `/api/bookings/[musicalId]` | POST | 새 예약. 목록 GET은 410 |
+| `/api/bookings/[musicalId]` | POST | 새 예약(사이트 브라우저 UI 전용). 목록 GET은 410 |
 | `/api/profile` | PATCH | 본인 프로필 저장·예약 연결 |
 | `/api/account/delete` | DELETE | 본인 확인 후 계정 탈퇴 |
 | `/api/profile/sync` | POST | 로그인 메타데이터의 프로필 이미지 동기화 |
@@ -72,6 +73,7 @@ Next.js 15.5 App Router, React 18, TypeScript(strict), Tailwind/Radix UI, Supaba
 | `/api/admin/performances` | GET/PATCH | 관리자 공연 설정·기간 |
 | `/api/admin/users`, `/api/admin/booking-stats` | GET | 관리자 사용자 목록·예약 통계 |
 | `/api/admin/users/admin-status`, `/api/admin/users/presale-status` | PATCH | 권한 부여·해제 |
+| `/api/admin/referral-links`, `/api/admin/referral-links/[linkId]` | GET/POST/PATCH | 추천인 링크 생성·조회·활성 상태 변경 |
 | `/api/admin/member-requests` | GET/PATCH | 관리자 승인 목록 / 승인·거절 |
 | `/api/admin/inquiries` | GET/PATCH | 관리자 문의 목록 / 일회성 답변 |
 | `/api/reviews`, `/api/reviews/[reviewId]`, `/api/reviews/media` | GET/POST, DELETE, POST | 리뷰·삭제 토큰·이미지 업로드(Storage 쓰기는 서버만) |

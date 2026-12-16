@@ -90,7 +90,7 @@ arte_musical_application_period.musical_name (고유)
 
 - 부원 명단과 계정별 승인 요청은 private 스키마의 RLS 기본 거부 테이블이다. 기존 관리자가 확인 후 승인하면 `is_admin`과 `is_presale_user`를 부여한다. 명단 일치·대기·자기 신고는 권한 근거가 아니다. [부원 승인](arte-member-approval.md).
 - 본인 예약 취소는 네 출처의 상태를 `cancelled`로 바꾸고 행을 보존한다. 레거시 integer 예약 ID와 현대 bigint ID는 고정 bigint 변수로 처리한다. 재예매는 새 예약이며 이전 좌석을 보장하지 않는다. [예약 동작](owned-reservation-actions.md).
-- 세 공연별 예약 테이블에 `is_presale BOOLEAN NOT NULL DEFAULT false`를 추가했다. 승인된 부원은 `confirmed`/`completed` 선예매 좌석을 공연별 누적 2장까지 사용한다. 취소는 반환하며 일반 예매는 제외한다. 과거 예약을 수정 가능한 기간으로 추정해 선예매 표식에 백필하지 않았다. [선예매 수량](member-presale-two-tickets.md).
+- 세 공연별 예약 테이블에 `is_presale BOOLEAN NOT NULL DEFAULT false`를 추가했다. 승인된 부원은 `confirmed`/`completed` 선예매 좌석을 공연별 누적 3장까지 사용한다. 제시원 계정은 선예매 수량 제한이 없다. 취소는 반환하며 일반 예매는 제외한다. 과거 예약을 수정 가능한 기간으로 추정해 선예매 표식에 백필하지 않았다. [선예매 수량](member-presale-two-tickets.md).
 - 문의는 private 테이블에 계정별 재시도 키, 문의 당시 표시 정보, 내용·답변·시각을 보관한다. 본인 조회와 현재 관리자 답변을 서버 전용 RPC로 제한하며 기존 답변 덮어쓰기를 차단한다. 이메일·외부 알림은 없다. [문의 구조](profile-admin-inquiries.md).
 
 검토 SQL, 여섯 원격 migration 버전과 ROLLBACK 검사 목록은 [DB 변경 관리](../database/README.md)에 모았다. 과거 적용 SQL이나 동결 스냅샷은 덮어쓰지 않았다.

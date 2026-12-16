@@ -32,13 +32,13 @@ const access = load("lib/server/booking-access.ts").getBookingAccess
 assert.equal((await access("toctoc",null)).code,"AUTH_REQUIRED")
 assert.equal((await access("toctoc","verified-user")).isOpen,false)
 presale = true; assert.equal((await access("toctoc","verified-user")).presale,true)
-allowance = { limit: 2, used: 1, remaining: 1 }
+allowance = { limit: 3, used: 2, remaining: 1 }
 assert.equal((await access("toctoc","verified-user")).presaleRemaining,1)
-allowance = { limit: 2, used: 2, remaining: 0 }
+allowance = { limit: 3, used: 3, remaining: 0 }
 assert.equal((await access("toctoc","verified-user")).code,"PRESALE_LIMIT_EXCEEDED")
 assert.equal((await access("toctoc","verified-user")).isOpen,false)
 allowanceError = {}; await assert.rejects(access("toctoc","verified-user")); allowanceError = null
-allowance = { limit: 2, used: 1, remaining: 2 }; await assert.rejects(access("toctoc","verified-user"))
+allowance = { limit: 3, used: 1, remaining: 1 }; await assert.rejects(access("toctoc","verified-user"))
 allowance = { limit: null, used: 0, remaining: null }
 profileError = {}; await assert.rejects(access("toctoc","verified-user")); profileError = null
 periodError = {}; await assert.rejects(access("toctoc","verified-user")); periodError = null
@@ -50,7 +50,7 @@ assert.equal((await access("toctoc","verified-user")).presale,false)
 period.end_time = new Date(now-1000).toISOString(); presale = true
 assert.equal((await access("toctoc","verified-user")).code,"BOOKING_CLOSED")
 const admin = load("app/api/admin/users/presale-status/route.ts")
-const request = (body,method="PATCH") => new NextRequest("http://localhost/api/test",{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+const request = (body,method="PATCH") => new NextRequest("http://localhost/api/test",{method,headers:{"Content-Type":"application/json",Origin:"http://localhost","Sec-Fetch-Site":"same-origin","X-ARTE-Booking-Client":"web"},body:JSON.stringify(body)})
 const permission = {targetUserId:"11111111-1111-4111-8111-111111111111",isPresaleUser:true}
 assert.equal((await admin.PATCH(request(permission))).status,401)
 user = {id:"verified-user"}; assert.equal((await admin.PATCH(request(permission))).status,403); assert.equal(calls.length,0)
@@ -67,13 +67,20 @@ period = {start_time:"2099-01-01T00:00:00Z",end_time:"2099-01-02T00:00:00Z"}; pr
 assert.equal((await booking.POST(request(body,"POST"),params)).status,403); assert.equal(calls.length,0)
 presale = true
 assert.equal((await booking.POST(request({...body,presaleKey:"old-code"},"POST"),params)).status,400)
+const externalRequest = (headers = {}, url = "http://localhost/api/test") => new NextRequest(url,{method:"POST",headers,body:JSON.stringify(body)})
+assert.equal((await booking.POST(externalRequest({"Content-Type":"application/json"}),params)).status,403,"External API calls without browser headers are blocked")
+assert.equal((await booking.POST(externalRequest({"Content-Type":"application/json",Origin:"http://localhost","Sec-Fetch-Site":"cross-site","X-ARTE-Booking-Client":"web"}),params)).status,403)
+assert.equal((await booking.POST(externalRequest({"Content-Type":"application/json",Origin:"https://evil.invalid","Sec-Fetch-Site":"same-origin","X-ARTE-Booking-Client":"web"}),params)).status,403)
+assert.equal((await booking.POST(externalRequest({"Content-Type":"application/json",Origin:"http://localhost","Sec-Fetch-Site":"same-origin"}),params)).status,403,"Missing site client header is blocked")
+assert.equal((await booking.POST(new NextRequest("http://localhost/api/test?t=1",{method:"POST",headers:{"Content-Type":"application/json",Origin:"http://localhost","Sec-Fetch-Site":"same-origin","X-ARTE-Booking-Client":"web"},body:JSON.stringify(body)}),params)).status,400)
+assert.equal(calls.length,0,"Blocked API attempts never reach booking RPC")
 const booked = await booking.POST(request(body,"POST"),params); assert.equal(booked.status,200)
 assert.equal(calls[0].args.p_user_id,"verified-user"); assert.equal((await booked.json()).presale,true)
 result = {success:false,code:"PRESALE_PERMISSION_REQUIRED",error:"권한 해제"}
 assert.equal((await booking.POST(request(body,"POST"),params)).status,403,"Atomic DB revocation overrides preflight")
 result = {success:false,code:"BOOKING_CLOSED"}
 assert.equal((await booking.POST(request(body,"POST"),params)).status,403)
-result = {success:false,code:"PRESALE_LIMIT_EXCEEDED",error:"한도 초과",presaleLimit:2,presaleRemaining:1}
+result = {success:false,code:"PRESALE_LIMIT_EXCEEDED",error:"한도 초과",presaleLimit:3,presaleRemaining:1}
 const quotaDenied = await booking.POST(request(body,"POST"),params)
 assert.equal(quotaDenied.status,409); assert.equal((await quotaDenied.json()).presaleRemaining,1)
 rate = {unavailable:true}; assert.equal((await booking.POST(request(body,"POST"),params)).status,503)

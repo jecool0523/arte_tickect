@@ -1,0 +1,51 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import AccountPageShell from "@/components/auth/account-page-shell"
+import OAuthLoginButton from "@/components/auth/oauth-login-button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { createServerClient } from "@/lib/server/supabase-admin"
+
+export const metadata: Metadata = { title: "추천인 링크 가입", robots: { index: false, follow: false } }
+export const dynamic = "force-dynamic"
+
+const failureMessages: Record<string, string> = {
+  INVALID_LINK: "존재하지 않는 추천인 링크입니다.",
+  INACTIVE: "비활성화된 추천인 링크입니다.",
+  EXHAUSTED: "추천인 링크의 최대 가입 인원에 도달했습니다.",
+}
+
+export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params
+  const { data, error } = await createServerClient().rpc("get_arte_referral_link_info", { p_token: token })
+  const valid = !error && data?.valid === true
+  const message = error ? "추천인 링크를 확인하지 못했습니다. 잠시 후 다시 시도해주세요." : failureMessages[data?.code ?? "INVALID_LINK"]
+
+  return (
+    <AccountPageShell title="추천인 링크 가입">
+      <Card className="mx-auto mt-6 max-w-md border-gray-200 bg-white shadow-sm sm:mt-10">
+        <CardHeader className="items-center pb-4 text-center">
+          <CardTitle className="text-lg">{valid ? "추천인 링크로 가입" : "추천인 링크"}</CardTitle>
+          <p className="pt-1 text-base leading-6 text-gray-600">
+            {valid ? `${data?.label ?? ""}님의 추천으로 가입합니다.` : message}
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {valid ? (
+            <>
+              <p className="text-sm leading-6 text-gray-600">
+                Google 계정으로 새로 가입하면 <strong>선예매 권한만</strong> 있는 계정이 만들어집니다. 아르떼 부원이나 관리자 권한은 부여되지 않습니다.
+              </p>
+              <p className="text-sm leading-6 text-gray-500">이미 가입한 계정에는 추천 혜택이 적용되지 않습니다.</p>
+              <OAuthLoginButton next="/profile" referralToken={token} />
+            </>
+          ) : (
+            <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700">
+              <Link href="/">홈으로 돌아가기</Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    </AccountPageShell>
+  )
+}

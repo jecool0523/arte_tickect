@@ -9,7 +9,7 @@ function safeNextPath(path: string) {
   return path.startsWith("/") && !path.startsWith("//") ? path : "/profile"
 }
 
-export default function OAuthLoginButton({ next = "/profile" }: { next?: string }) {
+export default function OAuthLoginButton({ next = "/profile", referralToken }: { next?: string; referralToken?: string }) {
   const [pending, setPending] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -19,6 +19,7 @@ export default function OAuthLoginButton({ next = "/profile" }: { next?: string 
 
     const callbackUrl = new URL("/auth/callback", window.location.origin)
     callbackUrl.searchParams.set("next", safeNextPath(next))
+    if (referralToken) callbackUrl.searchParams.set("ref", referralToken)
 
     const { error } = await getSupabaseBrowserClient().auth.signInWithOAuth({
       provider: "google",

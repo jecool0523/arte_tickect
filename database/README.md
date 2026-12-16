@@ -58,6 +58,18 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261216015935 / jekyll_and_hyde_narrator_intro` ([검토 SQL](changes/jekyll-and-hyde-narrator-intro.sql)): 이야기꾼(조경윤)의 소개를 `???`로 표시합니다.
 
+- `20261216024500 / jekyll_and_hyde_utterson_intro` ([검토 SQL](changes/jekyll-and-hyde-utterson-intro.sql)): 어터슨(장현중)의 소개를 추가했습니다. 16명 순서는 유지했습니다.
+
+- `20261216024504 / arte_presale_three_tickets` ([검토 SQL](changes/arte-presale-three-tickets.sql)): 승인된 부원의 공연별 선예매 한도를 3장으로 변경하고 제시원 계정(`9fa10589-2a38-43bb-99d6-9b3d59dfe247`)은 제한 없이 허용하도록 `private.arte_presale_allowance`를 교체했습니다.
+
+- `20261216024508 / grant_jeseewon_presale` ([검토 SQL](changes/grant-jeseewon-presale.sql)): 제시원 계정 프로필에 `is_presale_user=true`를 부여했습니다.
+
+- `20261216025737 / arte_membership_prefixed_name_match` ([검토 SQL](changes/arte-membership-prefixed-name-match.sql)): 부원 명단 조회·신청·승인에서 프로필 이름 앞의 4자리 학번과 공백(`2323장현중`, `2205 김보경`)을 제거하고 비교하도록 `private.arte_normalize_member_name`과 관련 RPC 3개를 갱신했습니다.
+
+- `20261216025741 / sync_arte_member_roster_cast_and_names` ([검토 SQL](changes/sync-arte-member-roster-cast-and-names.sql)): 현재 지킬 앤 하이드 배우 16명과 추가 6명이 모두 부원 후보 명단에 있는지 확인했습니다. 이미 22명 전원이 등록되어 있어 행 수는 그대로입니다.
+
+- `20261216030513 / arte_referral_tables`, `20261216030517 / arte_referral_admin_rpcs`, `20261216030520 / arte_referral_redeem_rpcs` ([검토 SQL](changes/arte-referral-presale-signup.sql)): 관리자 추천인 링크 테이블·RPC를 추가했습니다. 추천인 링크로 새로 가입한 계정은 `is_presale_user=true`만 부여받고 관리자·아르떼 부원 승인 기록은 생기지 않습니다. [추천인 가입](../docs/referral-presale-signup.md).
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.

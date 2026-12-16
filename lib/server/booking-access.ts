@@ -35,7 +35,7 @@ export async function getBookingAccess(musicalId: string, userId: string | null)
   const exhausted = presale && presaleRemaining === 0
   const isOpen = !isAfterEnd && (!isBeforeStart || (presale && !exhausted))
   const code = isAfterEnd ? "BOOKING_CLOSED" : exhausted ? "PRESALE_LIMIT_EXCEEDED" : isOpen ? "BOOKING_OPEN" : userId ? "PRESALE_PERMISSION_REQUIRED" : "AUTH_REQUIRED"
-  const message = isAfterEnd ? "예매 기간이 종료되었습니다." : exhausted ? "이 공연의 선예매 2장을 모두 사용했습니다. 기존 선예매를 취소하거나 일반 예매 시작 후 이용해주세요." : presale ? "선예매 권한이 확인되었습니다. 예매를 진행해주세요."
+  const message = isAfterEnd ? "예매 기간이 종료되었습니다." : exhausted ? `이 공연의 선예매 ${presaleLimit}장을 모두 사용했습니다. 기존 선예매를 취소하거나 일반 예매 시작 후 이용해주세요.` : presale ? "선예매 권한이 확인되었습니다. 예매를 진행해주세요."
     : isOpen ? "일반 예매 기간입니다." : userId ? "선예매 권한이 없는 계정입니다. 일반 예매 시작 후 이용해주세요."
       : "선예매 권한을 확인하려면 로그인해주세요."
   return { success: true, isOpen, isBeforeStart, isAfterEnd, presale, authenticated: !!userId,

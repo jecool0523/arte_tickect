@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CalendarDays, ChevronRight, Mail, Search, Shield, Ticket, Trash2, UserCheck, UserPlus, Users, X, Loader2, MoreHorizontal, AlertTriangle } from "lucide-react"
+import { CalendarDays, ChevronRight, Link2, Mail, Search, Shield, Ticket, Trash2, UserCheck, UserPlus, Users, X, Loader2, MoreHorizontal, AlertTriangle } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast"
 import PerformanceManager from "@/components/admin/performance-manager"
 import MemberRequestManager from "@/components/admin/member-request-manager"
+import ReferralLinkManager from "@/components/admin/referral-link-manager"
 import SupportInquiries from "@/components/auth/support-inquiries"
 
 type AdminUser = {
@@ -185,16 +186,18 @@ export default function AdminDashboard() {
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
             <TabsTrigger value="performances"><CalendarDays className="mr-2 h-4 w-4" />공연 관리</TabsTrigger>
             <TabsTrigger value="users"><Users className="mr-2 h-4 w-4" />사용자 관리</TabsTrigger>
             <TabsTrigger value="bookings"><Ticket className="mr-2 h-4 w-4" />예매 현황</TabsTrigger>
             <TabsTrigger value="members"><UserCheck className="mr-2 h-4 w-4" />부원 승인</TabsTrigger>
+            <TabsTrigger value="referrals"><Link2 className="mr-2 h-4 w-4" />추천인 링크</TabsTrigger>
             <TabsTrigger value="inquiries"><Mail className="mr-2 h-4 w-4" />사용자 문의</TabsTrigger>
           </TabsList>
 
           <TabsContent value="performances"><PerformanceManager /></TabsContent>
           <TabsContent value="members"><MemberRequestManager /></TabsContent>
+          <TabsContent value="referrals"><ReferralLinkManager /></TabsContent>
           <TabsContent value="inquiries"><SupportInquiries admin /></TabsContent>
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-4">

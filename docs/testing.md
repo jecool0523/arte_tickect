@@ -2,7 +2,7 @@
 
 기준일: 2026-10-08. 로컬 회귀 검사, 타입/빌드, Worker 검사, 원격 DB 검사는 서로 다른 검증 단계입니다. 아래 명령은 저장소 루트에서 실행합니다.
 
-## 로컬 회귀 검사 23개
+## 로컬 회귀 검사 24개
 
 의존성을 `pnpm install --frozen-lockfile`로 설치합니다. 아래 PowerShell 목록은 API·UI 이벤트·입력·보안·메타데이터 회귀를 실행하며 실패한 검사에서 중단합니다. 실행 중인 웹 서버나 운영 계정은 필요하지 않습니다.
 
@@ -15,7 +15,8 @@ $arteRegressionTests = @(
   'test-arte-member-approval', 'test-arte-member-ui',
   'test-reservation-actions', 'test-reservation-actions-ui', 'test-booking-ui',
   'test-support-inquiries', 'test-support-ui', 'test-navigation-performance',
-  'test-fan-experience-provider', 'test-admin-review-delete', 'test-oauth-providers'
+  'test-fan-experience-provider', 'test-admin-review-delete', 'test-oauth-providers',
+  'test-referral-links'
 )
 foreach ($arteTest in $arteRegressionTests) {
   node "scripts/$arteTest.mjs"
@@ -73,7 +74,7 @@ Worker를 시작한 사람이 사용 후 해당 서버만 종료합니다. 문�
 
 - 미로그인 프로필 버튼 → 직접 프로필 로그인 UI → Google 인증 → 최초 정보 입력·이전 예약 연결.
 - 본인 목록/티켓만 조회되는지, 좌석 충돌과 취소 확인, 재예매의 새 좌석 선택.
-- 승인 요청만으로 권한이 생기지 않는지, 기존 관리자의 별도 본인 확인·승인, 선예매 1+1장 후 초과 차단·취소 반환.
+- 승인 요청만으로 권한이 생기지 않는지, 기존 관리자의 별도 본인 확인·승인, 선예매 1+1+1장 후 초과 차단·취소 반환.
 - 문의 작성 실패 후 내용 보존·재시도, 관리자 답변, 본인 답변 조회와 타 계정 접근 차단.
 - XP의 예약/리뷰/한국 날짜 방문 반영, 취소·삭제 제외, 안내 팝업 닫기·다시 보기.
 

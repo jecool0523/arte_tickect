@@ -19,6 +19,7 @@ const stub = (name) => ({ __esModule: true, default: (props) => React.createElem
 let user = null, savedProfile = null, syncCalls = 0, isAdmin = false, roleGate = null, profileGate = null, syncGate = null
 const events = []
 const reads = []
+const referralCalls = []
 const client = {
   rpc: async () => { events.push("role"); if (roleGate) await roleGate; return { data: isAdmin, error: null } },
   auth: { getUser: async () => ({ data: { user }, error: null }) },
@@ -32,6 +33,7 @@ const mocks = {
   "@/lib/profile": profile,
   "@/lib/server/reservations": reservationQueries,
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => client },
+  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async (name, args) => { referralCalls.push({ name, args }); return { data: { success: true }, error: null } } }) },
   "@/lib/server/profile-onboarding": { syncLegacyBookings: async (id) => { assert.equal(id, "self"); syncCalls++; events.push("sync"); if (syncGate) await syncGate; return { success: true } } },
   "@/components/ui/card": Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle"].map((name) => [name, stub(name).default])),
   "@/components/ui/button": { Button: stub("Button").default },
@@ -94,7 +96,15 @@ assert.match(profileRedirect.headers.get("Cache-Control"), /private.*no-store/)
 const setup = new URL((await callback.GET(request("/performances/rent/booking"))).headers.get("Location"), "https://app.example.org")
 assert.equal(setup.pathname, "/profile/setup")
 assert.equal(setup.searchParams.get("next"), "/performances/rent/booking")
+const referralToken = "a".repeat(64)
+await callback.GET({ nextUrl: new URL(`https://app.example.org/auth/callback?code=sample&next=%2Fprofile&ref=${referralToken}`) })
+assert.equal(referralCalls.length, 1)
+assert.equal(referralCalls[0].name, "redeem_arte_referral")
+assert.equal(referralCalls[0].args.p_user_id, "self")
+assert.equal(referralCalls[0].args.p_token, referralToken, "New account redeems a valid referral token during OAuth callback")
 savedProfile = { username: "Alice123", display_name: "테스트", student_id: "1323", contact_number: "01012345678", profile_completed_at: "2026-10-06" }
+await callback.GET({ nextUrl: new URL(`https://app.example.org/auth/callback?code=sample&next=%2Fprofile&ref=${referralToken}`) })
+assert.equal(referralCalls.length, 1, "Completed accounts never redeem referral links")
 for (const next of ["https://evil.invalid", "https://app.example.org//evil.invalid", "/\\evil.invalid", "/.//evil.invalid"]) {
   assert.equal((await callback.GET(request(next))).headers.get("Location"), "/", next)
 }

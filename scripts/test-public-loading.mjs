@@ -14,8 +14,11 @@ function load(file, mocks = {}) {
 
 test("home restores the full-screen logo intro while respecting reduced motion", () => {
   const home = readFileSync("components/home-screen.tsx", "utf8")
+  const intro = readFileSync("components/home-intro.tsx", "utf8")
   const css = readFileSync("components/home-screen.module.css", "utf8")
-  assert.match(home, /<HomeSplash\s*\/>\s*<header/, "The intro is separate from the header logo")
+  assert.match(home, /<HomeIntro\s*\/>\s*<header/, "The intro is separate from the header logo")
+  assert.match(intro, /claimHomeSplash\(browserSessionStorage\(\)\) \? "show" : "skip"/)
+  assert.match(intro, /intro === "show" && <HomeSplash\s*\/>/)
   assert.match(css, /\.splash\s*\{\s*display:\s*none/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*position:\s*fixed/)
   assert.match(css, /@keyframes draw-logo/)
@@ -89,6 +92,22 @@ test("public catalog renders immediately, refreshes once, and keeps last good da
 test("Jekyll and Hyde is not bundled as a fallback performance", () => {
   const { getMusicalById } = load("data/musicals.ts")
   assert.equal(getMusicalById("jekyll-and-hyde"), null)
+})
+
+test("home splash is claimed only once per browser session", () => {
+  const values = new Map()
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
+  let splash = load("lib/home-splash.ts")
+  assert.equal(splash.claimHomeSplash(storage), true)
+  assert.equal(splash.claimHomeSplash(storage), false)
+  assert.equal(load("lib/home-splash.ts").claimHomeSplash(storage), false, "Reload within the same tab skips the intro")
+  const blocked = { getItem() { throw new Error("Blocked") }, setItem() { throw new Error("Blocked") } }
+  splash = load("lib/home-splash.ts")
+  assert.equal(splash.claimHomeSplash(blocked), true)
+  assert.equal(splash.claimHomeSplash(blocked), false, "Blocked storage still suppresses repeats in this runtime")
+  splash = load("lib/home-splash.ts")
+  assert.equal(splash.claimHomeSplash(null), true)
+  assert.equal(splash.claimHomeSplash(null), false)
 })
 
 test("cold public pages load database-only performances and coalesce the first reads", async () => {

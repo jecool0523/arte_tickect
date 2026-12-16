@@ -37,7 +37,7 @@ function fixture({ user = { id: owned.user_id }, inventoryError = null, admin = 
       calls.push({ name, args })
       switch (name) {
         case "is_current_user_admin": return { data: admin }
-        case "get_account_presale_allowance": return { data: { limit: 2, used: 2 - remaining, remaining } }
+        case "get_account_presale_allowance": return { data: { limit: 3, used: 3 - remaining, remaining } }
         case "book_musical_seats": return { data: { success: true, bookingId: owned.id, bookingDate: owned.booking_date, presale: true } }
         case "cancel_owned_reservation": return { data: { success: true } }
         default: throw new Error(`Unexpected RPC: ${name}`)
@@ -74,7 +74,8 @@ function fixture({ user = { id: owned.user_id }, inventoryError = null, admin = 
   return { load, client, calls }
 }
 
-const jsonRequest = (route, method, body) => new NextRequest(`http://localhost${route}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+const browserHeaders = { "Content-Type": "application/json", Origin: "http://localhost", "Sec-Fetch-Site": "same-origin", "X-ARTE-Booking-Client": "web" }
+const jsonRequest = (route, method, body) => new NextRequest(`http://localhost${route}`, { method, headers: browserHeaders, body: JSON.stringify(body) })
 const book = (load) => load("app/api/bookings/[musicalId]/route.ts").POST(jsonRequest(path, "POST", { name: owned.name, studentId: owned.student_id, seatGrade: "VIP", selectedSeats }), params)
 
 test("a verified presale booking reaches the existing atomic RPC and signs a show-specific ticket", async () => {

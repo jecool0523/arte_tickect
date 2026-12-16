@@ -8,6 +8,7 @@ import { createTicketShareToken } from "@/lib/ticket-share-token"
 import { isKnownMusicalId } from "@/lib/musical-config"
 import { isProfileComplete } from "@/lib/profile"
 import { getBookingAccess } from "@/lib/server/booking-access"
+import { getSiteOrigin } from "@/lib/site-url"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -16,6 +17,20 @@ const headers = {
   "Cache-Control": "private, no-store, no-cache, must-revalidate",
   Pragma: "no-cache",
   Expires: "0",
+}
+
+// Booking is only accepted from the site's own browser UI, never from external API clients.
+function invalidBookingClientRequest(request: NextRequest) {
+  const origin = request.headers.get("origin")
+  const fetchSite = request.headers.get("sec-fetch-site")
+  if (!origin || (fetchSite && fetchSite !== "same-origin")) return true
+  if (request.headers.get("x-arte-booking-client") !== "web") return true
+  const requestOrigin = request.nextUrl.origin
+  const host = request.headers.get("host")
+  const browserOrigin = fetchSite === "same-origin" && host ? `${request.nextUrl.protocol}//${host}` : null
+  let siteOrigin: string
+  try { siteOrigin = getSiteOrigin(requestOrigin) } catch { return true }
+  return origin !== requestOrigin && origin !== browserOrigin && origin !== siteOrigin
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ musicalId: string }> }) {
@@ -29,6 +44,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const { data: { user }, error: authError } = await authClient.auth.getUser()
     if (authError || !user) {
       return NextResponse.json({ code: "AUTH_REQUIRED", error: "로그인이 필요합니다." }, { status: 401, headers })
+    }
+    if (invalidBookingClientRequest(request)) {
+      return NextResponse.json({ code: "EXTERNAL_API_BLOCKED", error: "사이트에서만 예매할 수 있습니다." }, { status: 403, headers })
+    }
+    if (request.nextUrl.search) {
+      return NextResponse.json({ error: "Query fields are not allowed." }, { status: 400, headers })
     }
 
     const { data: profile, error: profileError } = await authClient.from("profiles")

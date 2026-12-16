@@ -106,9 +106,9 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
     try {
       if (isPresale && allowance && draft.selectedSeats.length > allowance.remaining)
         throw new Error(`선예매는 ${allowance.remaining}장까지 가능합니다. 좌석 선택을 수정해주세요.`)
-      const response = await fetch(`/api/bookings/${musical.id}?t=${Date.now()}`, {
+      const response = await fetch(`/api/bookings/${musical.id}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache", "X-ARTE-Booking-Client": "web" },
         cache: "no-store",
         body: JSON.stringify({
           name: draft.name,

@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button"
 
 const noticeKey = "arte.home-feature-notice.v1"
 
-export default function HomeVisitorNotice() {
+export default function HomeVisitorNotice({ introReady = true, splashActive = false }: { introReady?: boolean; splashActive?: boolean }) {
   const { user, loading } = useAuth()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const shown = useRef(false)
 
   useEffect(() => {
+    if (!introReady) return
     const dialog = dialogRef.current
     if (!dialog || loading) return
     if (user) {
@@ -26,7 +27,7 @@ export default function HomeVisitorNotice() {
       // If storage is unavailable, show at most once for this mount.
     }
 
-    const splash = document.getElementById("home-splash")
+    const splash = splashActive ? document.getElementById("home-splash") : null
     function showWhenIntroClears(event?: AnimationEvent) {
       if (event && event.target !== splash) return
       if (splash) {
@@ -47,7 +48,7 @@ export default function HomeVisitorNotice() {
       splash?.removeEventListener("animationend", showWhenIntroClears)
       splash?.removeEventListener("animationcancel", showWhenIntroClears)
     }
-  }, [loading, user])
+  }, [loading, user, introReady, splashActive])
 
   return (
     <dialog ref={dialogRef} aria-labelledby="home-visitor-notice-title" className="m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-sm overflow-auto rounded-2xl border border-purple-100 bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">

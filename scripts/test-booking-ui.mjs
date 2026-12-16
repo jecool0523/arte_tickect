@@ -153,7 +153,7 @@ assert.deepEqual(context.getDraft("rent").selectedSeats, []); assert.deepEqual(c
 assert.equal(context.getDraft("rent").name, ""); assert.equal(context.getDraft("rent").specialRequest, "요청")
 
 // The account quota is fetched independently of the device-local draft.
-let quota = { success: true, isOpen: true, presale: true, presaleLimit: 2, presaleRemaining: 2 }
+let quota = { success: true, isOpen: true, presale: true, presaleLimit: 3, presaleRemaining: 3 }
 window.setInterval = () => 1; window.clearInterval = () => {}
 globalThis.fetch = async url => ({ ok: true, json: async () => url.includes("booking-period") ? quota : { success: true, unavailableSeats: {}, statistics: {} } })
 const quotaHarness = harness()
@@ -163,13 +163,13 @@ render(provider, () => Provider({ children: null }))
 assert.equal(context.getDraft("rent").selectedSeats.length,0,"Selection waits for account quota")
 await new Promise(setImmediate)
 tree = render(quotaHarness, () => SeatRoute({ musical: { id: "rent", title: "fixture", seatGrades: [] } }),false)
-tree.props.onSeatClick(seat.id,"VIP"); tree.props.onSeatClick("F1-VIP-R01-L02","VIP"); tree.props.onSeatClick("F1-VIP-R01-L03","VIP")
+tree.props.onSeatClick(seat.id,"VIP"); tree.props.onSeatClick("F1-VIP-R01-L02","VIP"); tree.props.onSeatClick("F1-VIP-R01-L03","VIP"); tree.props.onSeatClick("F1-VIP-R01-L04","VIP")
 render(provider, () => Provider({ children: null }))
-assert.equal(context.getDraft("rent").selectedSeats.length,2,"Rapid selections cannot exceed member quota")
+assert.equal(context.getDraft("rent").selectedSeats.length,3,"Rapid selections cannot exceed member quota")
 tree = render(quotaHarness, () => SeatRoute({ musical: { id: "rent", title: "fixture", seatGrades: [] } }),false)
 tree.props.onSeatClick(seat.id,"VIP")
 render(provider, () => Provider({ children: null }))
-assert.equal(context.getDraft("rent").selectedSeats.length,1,"Deselecting remains available at quota")
+assert.equal(context.getDraft("rent").selectedSeats.length,2,"Deselecting remains available at quota")
 quota = { success:true,isOpen:false,presale:true,presaleRemaining:0 }
 render(harness(), () => SeatRoute({ musical: { id: "rent", title: "fixture", seatGrades: [] } }))
 await new Promise(setImmediate)
