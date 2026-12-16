@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { useAuth } from "@/components/auth/auth-provider"
-import { koreaVisitDate, type FanExperience } from "@/lib/fan-experience"
+import FanLevelUpCelebration from "@/components/auth/fan-level-up-celebration"
+import { detectFanLevelUp, koreaVisitDate, type FanExperience, type FanLevelUpEvent } from "@/lib/fan-experience"
 
 type FanState = { userId: string; experience: FanExperience | null; unavailable: boolean }
 const FanContext = createContext<{ experience: FanExperience | null; unavailable: boolean }>({ experience: null, unavailable: false })
@@ -11,14 +12,25 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const userId = user?.id
   const [state, setState] = useState<FanState | null>(null)
+  const [levelUp, setLevelUp] = useState<FanLevelUpEvent | null>(null)
 
   useEffect(() => {
-    if (!userId) { setState(null); return }
+    if (!userId) { setState(null); setLevelUp(null); return }
     const controller = new AbortController()
     let busy = false
     let refreshQueued = false
     let recordedDay = ""
     let retryNeeded = false
+    let knownLevel: string | null = null
+    let loadedKnownLevel = false
+    const levelStorageKey = `arte-fan-level:${userId}`
+    const readKnownLevel = () => {
+      try { return window.localStorage.getItem(levelStorageKey) } catch { return null }
+    }
+    const rememberLevel = (level: string) => {
+      try { window.localStorage.setItem(levelStorageKey, level) } catch { /* storage unavailable */ }
+    }
+    setLevelUp(null)
     const refresh = async (force = false) => {
       const today = koreaVisitDate()
       const shouldRecordVisit = recordedDay !== today
@@ -39,6 +51,13 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
         if (!response.ok) throw new Error("Fan activity unavailable")
         const { experience } = await response.json() as { experience: FanExperience }
         if (!controller.signal.aborted) {
+          if (!loadedKnownLevel) { knownLevel = readKnownLevel(); loadedKnownLevel = true }
+          const levelUpEvent = detectFanLevelUp(knownLevel, experience)
+          if (levelUpEvent) setLevelUp(levelUpEvent)
+          if (typeof experience.level === "string" && experience.level && experience.level !== knownLevel) {
+            knownLevel = experience.level
+            rememberLevel(experience.level)
+          }
           recordedDay = experience.visitedToday ? experience.visitDate : ""
           retryNeeded = false
           setState({ userId, experience, unavailable: false })
@@ -75,6 +94,9 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
   }, [userId])
 
   const current = state?.userId === userId ? state : null
-  return <FanContext.Provider value={{ experience: current?.experience ?? null, unavailable: current?.unavailable ?? false }}>{children}</FanContext.Provider>
+  return <FanContext.Provider value={{ experience: current?.experience ?? null, unavailable: current?.unavailable ?? false }}>
+    {children}
+    <FanLevelUpCelebration event={levelUp} onClose={() => setLevelUp(null)} />
+  </FanContext.Provider>
 }
 export function useFanExperience() { return useContext(FanContext) }

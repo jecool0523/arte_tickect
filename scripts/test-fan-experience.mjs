@@ -33,7 +33,14 @@ function load(filename) {
   new Function("require", "module", "exports", source)(resolve, module, module.exports)
   return module.exports
 }
-const { calculateFanExperience, FAN_LEVELS } = load(path.resolve("lib/fan-experience.ts"))
+const { calculateFanExperience, detectFanLevelUp, fanLevelIndex, FAN_LEVELS } = load(path.resolve("lib/fan-experience.ts"))
+assert.equal(fanLevelIndex("새싹 팬"), 0)
+assert.equal(fanLevelIndex("아르떼 서포터"), 3)
+assert.equal(fanLevelIndex("알 수 없음"), 0)
+assert.equal(detectFanLevelUp(null, { level: "단골 팬", totalXp: 200 }), null)
+assert.equal(detectFanLevelUp("단골 팬", { level: "단골 팬", totalXp: 400 }), null)
+assert.equal(detectFanLevelUp("열성 팬", { level: "단골 팬", totalXp: 400 }), null)
+assert.deepEqual(detectFanLevelUp("새싹 팬", { level: "열성 팬", totalXp: 500 }), { previousLevel: "새싹 팬", level: "열성 팬", totalXp: 500 })
 assert.equal(calculateFanExperience(counts).totalXp, 400)
 for (const xp of [0, 190, 200, 490, 500, 990, 1000, 5000]) {
   const result = calculateFanExperience({ ...counts, bookingCount: 0, reviewCount: 0, visitCount: xp / 10 })

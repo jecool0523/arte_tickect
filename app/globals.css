@@ -369,3 +369,34 @@ body {
 .animate-float-5 {
   animation: float-5 21s ease-in-out infinite alternate;
 }
+
+/* Fan level-up celebration confetti */
+@keyframes arte-confetti-fall {
+  0% {
+    transform: translate3d(0, -14vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--arte-confetti-drift, 0px), 112vh, 0) rotate(var(--arte-confetti-spin, 720deg));
+    opacity: 0;
+  }
+}
+
+.arte-confetti-piece {
+  position: absolute;
+  top: 0;
+  animation-name: arte-confetti-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arte-confetti-piece {
+    animation: none;
+    opacity: 0;
+  }
+}

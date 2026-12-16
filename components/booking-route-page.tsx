@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { CircleAlert, Loader2 } from "lucide-react"
 import BookingForm from "@/components/booking-form"
+import TurnstileWidget from "@/components/turnstile-widget"
 import SitePageShell from "@/components/site-page-shell"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { Button } from "@/components/ui/button"
@@ -40,7 +41,7 @@ function formatKoreaDateTime(value?: string) {
   }).format(date)
 }
 
-export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) {
+export default function BookingRoutePage({ musical, turnstileSiteKey }: { musical: MusicalInfo; turnstileSiteKey?: string }) {
   const router = useRouter()
   const { toast } = useToast()
   const { hydrated, getDraft, updateDraft, clearDraft, setCompletion } = useBookingDrafts()
@@ -52,6 +53,8 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
   const [isPresale, setIsPresale] = useState(false)
   const [allowance, setAllowance] = useState<{ limit: number; remaining: number } | null>(null)
   const [bookingPeriod, setBookingPeriod] = useState("")
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0)
 
   useEffect(() => {
     if (!hydrated) return
@@ -118,6 +121,10 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
       toast({ title: "입력 오류", description: "필수 항목을 모두 입력해주세요.", variant: "destructive" })
       return
     }
+    if (turnstileSiteKey && !turnstileToken) {
+      toast({ title: "자동 예매 방지 인증", description: "인증을 완료한 뒤 다시 시도해주세요.", variant: "destructive" })
+      return
+    }
 
     setIsSubmitting(true)
     try {
@@ -133,6 +140,7 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
           seatGrade: draft.seatGrade,
           selectedSeats: draft.selectedSeats,
           specialRequest: draft.specialRequest,
+          ...(turnstileToken ? { turnstileToken } : {}),
         }),
       })
       const data = await response.json().catch(() => ({}))
@@ -186,12 +194,17 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
         },
       })
       clearDraft(musical.id)
+      window.dispatchEvent(new Event("arte-fan-activity-changed"))
       toast({ title: data.presale ? "선예매 완료" : "예매 완료", description: data.message || "예매 신청이 완료되었습니다." })
       router.replace(`/performances/${musical.id}/booking/complete`)
     } catch (error) {
       toast({ title: "예매 실패", description: error instanceof Error ? error.message : "잠시 후 다시 시도해주세요.", variant: "destructive" })
     } finally {
       setIsSubmitting(false)
+      if (turnstileSiteKey) {
+        setTurnstileToken("")
+        setTurnstileAttempt(current => current + 1)
+      }
     }
   }
 
@@ -256,6 +269,13 @@ export default function BookingRoutePage({ musical }: { musical: MusicalInfo }) 
       onSubmit={handleBookingSubmit}
       onBack={() => router.push(`/performances/${musical.id}`)}
       isSubmitting={isSubmitting}
+      captchaSlot={turnstileSiteKey ? (
+        <TurnstileWidget
+          siteKey={turnstileSiteKey}
+          onToken={setTurnstileToken}
+          resetKey={turnstileAttempt}
+        />
+      ) : undefined}
     />
     </>
   )

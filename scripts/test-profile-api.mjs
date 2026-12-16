@@ -8,11 +8,12 @@ const { NextRequest } = require("next/server")
 const root = process.cwd()
 let user = { id: "verified-session-uid" }
 let rpcResult = { data: { success: true, linked_count: 4 }, error: null }
+let finalizeResult = { data: { success: true, applicable: false, code: "NO_REFERRAL" }, error: null }
 let rate = { allowed: true, unavailable: false }
-let captured
+const calls = new Map()
 const mocks = {
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => ({ auth: { getUser: async () => ({ data: { user }, error: null }) } }) },
-  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async (name, args) => { captured = { name, args }; return rpcResult } }) },
+  "@/lib/server/supabase-admin": { createServerClient: () => ({ rpc: async (name, args) => { calls.set(name, { name, args }); if (name === "finalize_arte_member_signup") return finalizeResult; return rpcResult } }) },
   "@/lib/server/rate-limit": { enforceRateLimit: async () => rate },
 }
 const cache = new Map()
@@ -45,11 +46,18 @@ assert.equal((await PATCH(request({ displayName: "홍길동", studentId: "1323" 
 const response = await PATCH(request(valid))
 assert.equal(response.status, 200)
 assert.equal((await response.json()).linkedCount, 4)
-assert.equal(captured.name, "save_profile_and_sync_bookings")
-assert.equal(captured.args.p_user_id, "verified-session-uid")
-assert.equal(captured.args.p_display_name, "홍길동")
-assert.equal(captured.args.p_contact_number, "01012345678")
+assert.equal(calls.get("save_profile_and_sync_bookings").args.p_user_id, "verified-session-uid")
+assert.equal(calls.get("save_profile_and_sync_bookings").args.p_display_name, "홍길동")
+assert.equal(calls.get("save_profile_and_sync_bookings").args.p_contact_number, "01012345678")
+assert.deepEqual(calls.get("finalize_arte_member_signup"), { name: "finalize_arte_member_signup", args: { p_user_id: "verified-session-uid" } })
 assert.match(response.headers.get("Cache-Control"), /no-store/)
+finalizeResult = { data: { success: true, applicable: true, status: "approved" }, error: null }
+const autoApproved = await PATCH(request(valid))
+assert.equal(autoApproved.status, 200)
+assert.equal((await autoApproved.json()).membership.status, "approved")
+finalizeResult = { data: null, error: { code: "DOWN" } }
+const finalizeFailed = await PATCH(request(valid))
+assert.equal(finalizeFailed.status, 200, "A member-link finalize failure never rolls back a saved profile")
 for (const code of ["USERNAME_TAKEN", "IDENTITY_TAKEN", "IDENTITY_LOCKED"]) {
   rpcResult = { data: { success: false, code }, error: null }
   assert.equal((await PATCH(request(valid))).status, 409)

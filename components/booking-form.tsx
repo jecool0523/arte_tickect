@@ -32,6 +32,7 @@ interface BookingFormProps {
   onSubmit: (e: React.FormEvent) => void
   onBack: () => void
   isSubmitting: boolean
+  captchaSlot?: React.ReactNode
 }
 
 export default function BookingForm({
@@ -47,6 +48,7 @@ export default function BookingForm({
   onSubmit,
   onBack,
   isSubmitting,
+  captchaSlot,
 }: BookingFormProps) {
   useEffect(() => {
     if (attendees.length === selectedSeats.length) return
@@ -252,6 +254,8 @@ export default function BookingForm({
                     className="resize-none border-gray-300 bg-white text-gray-900 focus:border-purple-500"
                   />
                 </div>
+
+                {captchaSlot && <div className="mt-6">{captchaSlot}</div>}
 
                 <Button
                   type="submit"

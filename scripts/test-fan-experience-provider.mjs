@@ -6,8 +6,11 @@ const ts = require("typescript")
 
 let user = { id: "verified-user" }
 let today = "2026-10-10"
+let level = "새싹 팬"
 let effect
 const calls = []
+const stateHistory = []
+const levelStorage = new Map()
 const listeners = new Map()
 let intervalCallback
 let visible = true
@@ -18,13 +21,17 @@ const react = {
   createContext: value => ({ Provider: "Provider", value }),
   useContext: context => context.value,
   useEffect: (callback, deps) => { effect = { callback, deps } },
-  useState: value => [value, next => { value = next }],
+  useState: value => [value, next => { const updated = typeof next === "function" ? next(value) : next; value = updated; stateHistory.push(updated) }],
 }
+const fanLibModule = { exports: {} }
+const fanLibSource = ts.transpileModule(readFileSync("lib/fan-experience.ts", "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText
+new Function("require", "module", "exports", fanLibSource)(require, fanLibModule, fanLibModule.exports)
 const mocks = {
   react,
   "react/jsx-runtime": { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
   "@/components/auth/auth-provider": { useAuth: () => ({ user }) },
-  "@/lib/fan-experience": { koreaVisitDate: () => today },
+  "@/components/auth/fan-level-up-celebration": { default: "FanLevelUpCelebration" },
+  "@/lib/fan-experience": { ...fanLibModule.exports, koreaVisitDate: () => today },
 }
 const module = { exports: {} }
 const source = ts.transpileModule(readFileSync("components/auth/fan-experience-provider.tsx", "utf8"), { compilerOptions: {
@@ -33,11 +40,12 @@ const source = ts.transpileModule(readFileSync("components/auth/fan-experience-p
 new Function("require", "module", "exports", "document", "window", "fetch", source)(
   name => mocks[name] ?? require(name), module, module.exports,
   { get visibilityState() { return visible ? "visible" : "hidden" }, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) },
-  { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name), setInterval: fn => { intervalCallback = fn; return 1 }, clearInterval: () => {} },
+  { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name), setInterval: fn => { intervalCallback = fn; return 1 }, clearInterval: () => {},
+    localStorage: { getItem: key => levelStorage.get(key) ?? null, setItem: (key, value) => levelStorage.set(key, value) } },
   async (_url, options) => {
     calls.push(options)
     if (responseGate) await responseGate
-    return { ok: responseOk, json: async () => ({ experience: { visitDate: today, visitedToday, totalXp: 10 } }) }
+    return { ok: responseOk, json: async () => ({ experience: { visitDate: today, visitedToday, totalXp: 10, level } }) }
   },
 )
 module.exports.FanExperienceProvider({ children: null })
@@ -48,16 +56,20 @@ await flush()
 assert.equal(calls.length, 1)
 assert.equal(calls[0].method, "POST", "A signed-in visit is recorded once")
 assert.equal(calls[0].body, "{}")
+assert.equal(levelStorage.get("arte-fan-level:verified-user"), "새싹 팬", "The baseline level is remembered without showing a celebration")
 
 await listeners.get("arte-fan-activity-changed")()
 await flush()
 assert.equal(calls.length, 2)
 assert.equal(calls[1].method, "GET", "Review and booking changes refresh totals without recording another visit")
 
+level = "단골 팬"
 await listeners.get("visibilitychange")()
 await flush()
 assert.equal(calls.length, 3)
 assert.equal(calls[2].method, "GET", "Returning to the tab refreshes activity without awarding another visit")
+assert.equal(levelStorage.get("arte-fan-level:verified-user"), "단골 팬")
+assert.ok(stateHistory.some(value => value && value.previousLevel === "새싹 팬" && value.level === "단골 팬"), "A risen level opens the celebration state")
 
 today = "2026-10-11"
 intervalCallback()

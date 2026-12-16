@@ -48,7 +48,7 @@ assert.equal(settings.fromKoreaDateTimeInput(settings.toKoreaDateTimeInput("2026
 let liveRows = [{musical_id:"toctoc",details:{...details,title:"수정한 공연명"}}]
 mocks["server-only"] = {}
 mocks["next/cache"] = { unstable_cache: (fn) => fn, revalidateTag: () => {} }
-mocks["@/lib/server/supabase-admin"] = {createServerClient:()=>({from:(table)=>{assert.equal(table,"performance_settings");return {select:async()=>({data:liveRows,error:null})}}})}
+mocks["@/lib/server/supabase-admin"] = {createServerClient:()=>({from:(table)=>{assert.equal(table,"performance_settings");return {select:()=>{const query=Promise.resolve({data:liveRows,error:null});return Object.assign(query,{abortSignal:()=>query})}}}})}
 const live = load("lib/server/performances.ts")
 assert.equal((await live.getLiveMusical("toctoc")).title,"수정한 공연명","Saved information is used by public pages and tickets")
 liveRows=[{musical_id:"toctoc",details:{title:"invalid incomplete data"}}]

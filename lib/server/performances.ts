@@ -30,7 +30,7 @@ async function readPerformanceSettings(signal?: AbortSignal) {
 }
 
 const getCachedPerformanceSettings = unstable_cache(
-  readPerformanceSettings,
+  () => readPerformanceSettings(AbortSignal.timeout(1500)),
   [settingsTag, process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""],
   { revalidate: 60, tags: [settingsTag] },
 )
@@ -73,7 +73,7 @@ function refreshPublicCatalog() {
   const generation = publicGeneration
   publicRefresh = Promise.resolve().then(async () => {
     try {
-      const data = await readPerformanceSettings(AbortSignal.timeout(1500))
+      const data = await getCachedPerformanceSettings()
       if (generation !== publicGeneration) return
       publicSnapshot = applyPerformanceSettings(getAllMusicals(), data)
       publicRefreshAt = Date.now() + 60_000

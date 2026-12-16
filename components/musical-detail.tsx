@@ -1,15 +1,20 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, User } from "lucide-react"
 import AppBottomNav from "@/components/app-bottom-nav"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import ReviewSection from "@/components/review-section"
 import { isKnownMusicalId } from "@/lib/musical-config"
+import { getCastThumbnail, getPosterHero } from "@/lib/poster-thumbnail"
 import type { MusicalInfo } from "@/types/musical"
+
+const ReviewSection = dynamic(() => import("@/components/review-section"), {
+  loading: () => <p role="status" className="py-6 text-center text-sm text-gray-500">리뷰를 불러오는 중…</p>,
+})
 
 interface MusicalDetailProps {
   musicalInfo: MusicalInfo
@@ -58,10 +63,13 @@ export default function MusicalDetail({
             <div className="mx-auto h-16 w-16 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
               {castMember.image ? (
                 <Image
-                  src={castMember.image || "/placeholder.svg"}
+                  src={getCastThumbnail(castMember.image || "/placeholder.svg")}
                   alt={castMember.name}
                   width={64}
                   height={64}
+                  loading="lazy"
+                  decoding="async"
+                  sizes="64px"
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -84,10 +92,13 @@ export default function MusicalDetail({
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                   {castMember.image ? (
                     <Image
-                      src={castMember.image || "/placeholder.svg"}
+                      src={getCastThumbnail(castMember.image || "/placeholder.svg")}
                       alt={castMember.name}
                       width={40}
                       height={40}
+                      loading="lazy"
+                      decoding="async"
+                      sizes="40px"
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -127,7 +138,7 @@ export default function MusicalDetail({
       <main className="min-h-0 flex-1 overflow-y-auto pb-6">
         <div className="relative mx-4 mt-3 overflow-hidden rounded-2xl sm:mx-5">
           <div className="relative h-80 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
-            <Image src={musicalInfo.posterImage || "/placeholder.svg"} alt={musicalInfo.title} fill className="object-cover" />
+            <Image src={getPosterHero(musicalInfo.posterImage || "/placeholder.svg")} alt={musicalInfo.title} fill priority fetchPriority="high" sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
           </div>
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
             <h2 className="text-3xl font-bold text-white">{musicalInfo.title}</h2>

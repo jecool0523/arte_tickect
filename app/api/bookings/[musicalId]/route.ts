@@ -8,6 +8,7 @@ import { createTicketShareToken } from "@/lib/ticket-share-token"
 import { isKnownMusicalId } from "@/lib/musical-config"
 import { isProfileComplete } from "@/lib/profile"
 import { getBookingAccess } from "@/lib/server/booking-access"
+import { verifyTurnstileToken } from "@/lib/server/turnstile"
 import { getSiteOrigin } from "@/lib/site-url"
 
 export const dynamic = "force-dynamic"
@@ -66,6 +67,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }, musicalId)
     if (rate.unavailable) return NextResponse.json({ error: "Rate limiting is unavailable." }, { status: 503, headers })
     if (!rate.allowed) return NextResponse.json({ error: "Too many booking attempts." }, { status: 429, headers })
+
+    const forwardedIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+      || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined
+    const captcha = await verifyTurnstileToken(body.turnstileToken, forwardedIp && forwardedIp.length <= 64 ? forwardedIp : undefined)
+    if (!captcha.ok) {
+      const status = captcha.code === "CAPTCHA_UNAVAILABLE" ? 503 : 403
+      const error = captcha.code === "CAPTCHA_UNAVAILABLE"
+        ? "자동 예매 방지 인증을 확인하지 못했습니다. 잠시 후 다시 시도해주세요."
+        : "자동 예매 방지 인증을 완료한 뒤 다시 시도해주세요."
+      return NextResponse.json({ code: captcha.code, error }, { status, headers })
+    }
 
     let access
     try { access = await getBookingAccess(musicalId, user.id) }

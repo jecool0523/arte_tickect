@@ -52,7 +52,17 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: result.error, code: result.code }, { status, headers })
     }
 
-    return NextResponse.json({ success: true, linkedCount: result.linked_count ?? 0 }, { headers })
+    // Member signup links auto-approve roster-matched accounts once the profile is complete.
+    let membership: { success: boolean; applicable?: boolean; code?: string; status?: string } | undefined
+    try {
+      const finalized = await supabase.rpc("finalize_arte_member_signup", { p_user_id: user.id })
+      if (finalized.error) console.error("Member signup finalize failed", { code: finalized.error.code })
+      else if (finalized.data) membership = finalized.data
+    } catch {
+      console.error("Member signup finalize failed")
+    }
+
+    return NextResponse.json({ success: true, linkedCount: result.linked_count ?? 0, membership }, { headers })
   } catch (error) {
     if (error instanceof RequestBodyError) return NextResponse.json({ error: error.message }, { status: error.status, headers })
     console.error("Profile update failed")

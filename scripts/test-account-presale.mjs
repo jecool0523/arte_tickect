@@ -91,4 +91,48 @@ for (const file of ["components/booking-route-page.tsx","components/seat-selecti
   assert.doesNotMatch(readFileSync(file,"utf8"),/presaleKey|presale_keys|예매 코드/)
 const sql = readFileSync("scripts/account-presale-permissions.sql","utf8")
 assert.match(sql,/FOR SHARE/); assert.ok(sql.indexOf("clock_timestamp()") > sql.indexOf("LOCK TABLE")); assert.match(sql,/FROM PUBLIC, anon, authenticated/)
-console.log("Account presale: grant/revoke, admin denial, verified UID, closed periods, fail-closed checks, atomic recheck, retired codes and legacy drafts passed.")
+
+// Optional Cloudflare Turnstile gate: disabled without both env values, enforced when configured.
+const oldSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, oldSecret = process.env.TURNSTILE_SECRET_KEY
+const realFetch = global.fetch
+try {
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "test-site-key"
+  process.env.TURNSTILE_SECRET_KEY = "test-secret-key"
+  user = { id: "verified-user" }; isAdmin = false; presale = true; rate = { allowed: true }
+  result = { success: true, bookingId: 1, presale: true }
+  period = { start_time: "2099-01-01T00:00:00Z", end_time: "2099-01-02T00:00:00Z" }
+  calls = []
+  let verifyCalls = []
+  global.fetch = async (url, init) => { verifyCalls.push({ url: String(url), body: String(init?.body) }); return { ok: true, status: 200, json: async () => ({ success: true }) } }
+  const noToken = await booking.POST(request(body, "POST"), params)
+  assert.equal(noToken.status, 403)
+  assert.equal((await noToken.json()).code, "CAPTCHA_REQUIRED")
+  assert.equal(calls.length, 0, "A missing captcha token never reaches the booking RPC")
+  const withToken = await booking.POST(request({ ...body, turnstileToken: "good-token" }, "POST"), params)
+  assert.equal(withToken.status, 200)
+  assert.equal(calls.length, 1)
+  assert.equal(verifyCalls.length, 1)
+  assert.equal(verifyCalls[0].url, "https://challenges.cloudflare.com/turnstile/v0/siteverify")
+  assert.match(verifyCalls[0].body, /secret=test-secret-key/)
+  assert.match(verifyCalls[0].body, /response=good-token/)
+  calls = []
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ success: false }) })
+  rate = { allowed: true }
+  const failedCaptcha = await booking.POST(request({ ...body, turnstileToken: "bad-token" }, "POST"), params)
+  assert.equal(failedCaptcha.status, 403)
+  assert.equal((await failedCaptcha.json()).code, "CAPTCHA_FAILED")
+  assert.equal(calls.length, 0)
+  global.fetch = async () => { throw new Error("network down") }
+  rate = { allowed: true }
+  const unavailableCaptcha = await booking.POST(request({ ...body, turnstileToken: "any-token" }, "POST"), params)
+  assert.equal(unavailableCaptcha.status, 503)
+  assert.equal((await unavailableCaptcha.json()).code, "CAPTCHA_UNAVAILABLE")
+  assert.equal(calls.length, 0)
+} finally {
+  global.fetch = realFetch
+  if (oldSiteKey === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = oldSiteKey
+  if (oldSecret === undefined) delete process.env.TURNSTILE_SECRET_KEY
+  else process.env.TURNSTILE_SECRET_KEY = oldSecret
+}
+console.log("Account presale: grant/revoke, admin denial, verified UID, closed periods, fail-closed checks, atomic recheck, retired codes, legacy drafts and optional booking captcha passed.")

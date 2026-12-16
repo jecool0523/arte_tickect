@@ -24,8 +24,9 @@ test("show detail has the supplied venue, full poster and booking CTA", async ()
   assert.equal(response.status, 200)
   const html = await response.text()
   for (const value of ["지킬 앤 하이드", date, "신관 4층 대강당", "/jekyll-and-hyde/poster.png", "예매하기"]) assert.ok(html.includes(value), value)
-  assert.match(html, /class="[^"]*rounded-2xl[^"]*"[^>]*>\s*<div[^>]*>\s*<img[^>]*class="object-cover"[^>]*src="\/jekyll-and-hyde\/poster.png"/)
-  for (const path of ["poster.png", "poster-thumb.webp"]) {
+  assert.match(html, /class="[^"]*rounded-2xl[^"]*"[^>]*>\s*<div[^>]*>\s*<img[^>]*class="object-cover"[^>]*src="\/jekyll-and-hyde\/poster-hero.webp"/)
+  assert.match(html, /fetchPriority="high"|fetchpriority="high"/)
+  for (const path of ["poster.png", "poster-thumb.webp", "poster-hero.webp"]) {
     const asset = await get(`/jekyll-and-hyde/${path}`)
     assert.equal(asset.status, 200)
     assert.match(asset.headers.get("content-type"), /^image\/(png|webp)$/)

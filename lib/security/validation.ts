@@ -21,6 +21,7 @@ export const bookingRequestSchema = z
     seatGrade: trimmedString(1, 10),
     selectedSeats: z.array(trimmedString(1, 40)).min(1).max(MAX_BOOKING_SEATS),
     specialRequest: z.string().trim().max(500).optional().default(""),
+    turnstileToken: trimmedString(1, 4096).optional(),
   })
   .strict()
   .superRefine((value, context) => {

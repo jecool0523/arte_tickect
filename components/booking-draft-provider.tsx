@@ -54,7 +54,15 @@ export function BookingDraftProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return
-    window.sessionStorage.setItem(BOOKING_DRAFTS_STORAGE_KEY, JSON.stringify(drafts))
+    // accessGranted is a UI navigation hint only. Never persist it; a tampered
+    // storage value must not look like server-issued booking permission.
+    const persistedDrafts = Object.fromEntries(
+      Object.entries(drafts).map(([musicalId, draft]) => {
+        const { accessGranted: _accessGranted, ...persisted } = draft
+        return [musicalId, persisted]
+      }),
+    )
+    window.sessionStorage.setItem(BOOKING_DRAFTS_STORAGE_KEY, JSON.stringify(persistedDrafts))
   }, [drafts, hydrated])
 
   useEffect(() => {

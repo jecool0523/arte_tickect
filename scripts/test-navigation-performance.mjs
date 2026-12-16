@@ -78,9 +78,10 @@ const live = load("lib/server/performances.ts", {
   "@/lib/performance-settings": settings,
   "@/lib/server/supabase-admin": { createServerClient: () => ({ from(table) {
     assert.equal(table, "performance_settings")
-    return { select: async columns => {
+    return { select(columns) {
       assert.equal(columns, "musical_id, details, cast_members", "Only public presentation data is cached")
-      reads++; return { data: rows, error: dbError }
+      const query = Promise.resolve().then(() => { reads++; return { data: rows, error: dbError } })
+      return Object.assign(query, { abortSignal: () => query })
     } }
   } }) },
 })

@@ -86,7 +86,7 @@ const request = (method, url, body, headers = {}) => new NextRequest(`http://loc
 })
 const params = linkId => ({ params: Promise.resolve({ linkId }) })
 const linkId = "11111111-1111-4111-8111-111111111111"
-const createdLink = { id: linkId, token: "a".repeat(64), label: "제시원", maxUses: 2, usedCount: 0, isActive: true, createdAt: "2026-12-16T00:00:00Z" }
+const createdLink = { id: linkId, token: "a".repeat(64), label: "제시원", kind: "presale", maxUses: 2, usedCount: 0, isActive: true, createdAt: "2026-12-16T00:00:00Z" }
 
 user = null
 for (const [handler, method, url, body, context] of [
@@ -127,9 +127,16 @@ rate = { allowed: true }
 result = { data: { success: true, link: createdLink }, error: null }
 const created = await collection.POST(request("POST", "/api/admin/referral-links", { label: "제시원", maxUses: 2 }))
 assert.equal(created.status, 201)
-assert.deepEqual(calls.at(-1), { name: "create_arte_referral_link", args: { p_admin_id: user.id, p_label: "제시원", p_max_uses: 2 } })
+assert.deepEqual(calls.at(-1), { name: "create_arte_referral_link", args: { p_admin_id: user.id, p_label: "제시원", p_max_uses: 2, p_kind: "presale" } })
 await collection.POST(request("POST", "/api/admin/referral-links", { label: "지인" }))
 assert.equal(calls.at(-1).args.p_max_uses, null)
+assert.equal(calls.at(-1).args.p_kind, "presale")
+result = { data: { success: true, link: { ...createdLink, id: "22222222-2222-4222-8222-222222222222", token: "b".repeat(64), label: "2026 부원", kind: "member", maxUses: null } }, error: null }
+const memberCreated = await collection.POST(request("POST", "/api/admin/referral-links", { label: "2026 부원", kind: "member" }))
+assert.equal(memberCreated.status, 201)
+assert.deepEqual(calls.at(-1), { name: "create_arte_referral_link", args: { p_admin_id: user.id, p_label: "2026 부원", p_max_uses: null, p_kind: "member" } })
+assert.equal((await memberCreated.json()).link.kind, "member")
+assert.equal((await collection.POST(request("POST", "/api/admin/referral-links", { label: "부원", kind: "other" }))).status, 400)
 result = { data: { success: false, code: "INVALID_INPUT" }, error: null }
 assert.equal((await collection.POST(request("POST", "/api/admin/referral-links", { label: "제시원" }))).status, 400)
 result = { data: { success: false, code: "FORBIDDEN" }, error: null }
@@ -147,13 +154,20 @@ for (const [code, status] of [["EXHAUSTED", 409], ["NOT_FOUND", 404], ["FORBIDDE
   assert.equal((await statusRoute.PATCH(request("PATCH", `/api/admin/referral-links/${linkId}`, { isActive: true }), params(linkId))).status, status)
 }
 
-referralInfo = { valid: true, label: "제시원" }
+referralInfo = { valid: true, label: "제시원", kind: "presale" }
 let joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "a".repeat(64) }) }))
 assert.match(joinHtml, /추천인 링크로 가입/)
 assert.match(joinHtml, /제시원님의 추천으로 가입합니다/)
 assert.match(joinHtml, /선예매 권한만/)
 assert.match(joinHtml, /data-referral="a{64}"/)
 assert.equal(calls.at(-1).name, "get_arte_referral_link_info")
+referralInfo = { valid: true, label: "2026 부원", kind: "member" }
+joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "d".repeat(64) }) }))
+assert.match(joinHtml, /아르떼 부원 가입/)
+assert.match(joinHtml, /2026 부원님의 초대로 부원으로 가입합니다/)
+assert.match(joinHtml, /아르떼 부원으로 바로 승인/)
+assert.match(joinHtml, /공연 관리 권한과 선예매 무제한 권한/)
+assert.match(joinHtml, /data-referral="d{64}"/)
 referralInfo = { valid: false, code: "EXHAUSTED" }
 joinHtml = renderToStaticMarkup(await joinPage({ params: Promise.resolve({ token: "b".repeat(64) }) }))
 assert.match(joinHtml, /최대 가입 인원에 도달/)

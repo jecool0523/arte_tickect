@@ -12,6 +12,7 @@ export const revalidate = 0
 const createSchema = z.object({
   label: z.string().trim().min(1).max(80),
   maxUses: z.number().int().min(1).max(1000).nullable().optional(),
+  kind: z.enum(["presale", "member"]).optional().default("presale"),
 }).strict()
 
 export async function GET(request: NextRequest) {
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
     if (rate.unavailable) return membershipResponse({ error: "잠시 후 다시 시도해주세요." }, 503)
     if (!rate.allowed) return membershipResponse({ error: "요청이 너무 많습니다. 잠시 후 다시 시도해주세요." }, 429)
     const { data, error } = await supabase.rpc("create_arte_referral_link", {
-      p_admin_id: user.id, p_label: body.label, p_max_uses: body.maxUses ?? null,
+      p_admin_id: user.id, p_label: body.label, p_max_uses: body.maxUses ?? null, p_kind: body.kind,
     })
     if (error || !data) return membershipResponse({ error: "추천인 링크를 만들지 못했습니다." }, 503)
     if (!data.success || !data.link) {

@@ -17,6 +17,7 @@
 - `NEXT_PUBLIC_SITE_URL`: `https://dimi-arte-ticket.gpt-class2-4.chatgpt.site`
 - `ARTE_DEPLOY_TARGET`: `sites` (Vercel에는 설정하지 않는다)
 - `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`: Sites **비밀 변수**
+- 선택: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`(공개)와 `TURNSTILE_SECRET_KEY`(비밀). 둘 다 설정하면 예매 제출에 Cloudflare Turnstile 자동 예매 방지 인증이 켜지고, 하나라도 없으면 기존 로그인·요청 제한·Origin 검증으로 동작한다.
 - 기존 `TICKET_SHARE_SECRET`, `TICKET_SHARE_TTL_SECONDS`가 있다면 그대로 유지한다. 서명 키를 변경하면 기존 티켓 공유 링크가 무효화된다.
 
 공개 환경 변수는 빌드에 포함되므로 변경 시 다시 빌드한다. 런타임 값이 빌드와 다르거나 서버 키가 없으면 Worker는 개인정보를 노출하지 않고 503 안내를 표시한다.

@@ -82,6 +82,8 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261216065308 / arte_sponsorships` ([검토 SQL](changes/arte-sponsorships.sql)): 아르떼 공연 후원 신청·승인 테이블과 RPC를 추가했습니다. 관리자가 입금을 확인해 승인하면 공연 선예매 권한과 후원자 크레딧(승인 금액)이 지급됩니다.
 
+- `20261216094414 / arte_member_referral_link_column`, `20261216094458 / arte_member_referral_redeem`, `20261216094501 / arte_member_signup_finalize` ([검토 SQL](changes/arte-member-signup-links.sql)): 가입 링크에 `link_type`(`presale`/`member`)을 추가하고, 부원 가입 링크로 새로 가입한 계정이 프로필에 명단과 같은 이름·학번을 입력하면 관리자 승인 없이 부원(공연 관리·선예매 무제한)으로 자동 승인되도록 `finalize_arte_member_signup`을 추가했습니다. 기존 선예매 추천 링크 동작은 유지합니다. [추천인·부원 가입 링크](../docs/referral-presale-signup.md).
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.

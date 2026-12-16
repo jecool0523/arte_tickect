@@ -26,8 +26,8 @@ test("home restores the full-screen logo intro while respecting reduced motion",
   assert.match(css, /@keyframes splash-exit[\s\S]*visibility:\s*hidden/)
 })
 
-test("catalog thumbnails exist and do not substitute a custom poster", () => {
-  const { getPosterThumbnail } = load("lib/poster-thumbnail.ts")
+test("catalog thumbnails and detail/cast assets are lightweight webp files", () => {
+  const { getPosterThumbnail, getPosterHero, getCastThumbnail } = load("lib/poster-thumbnail.ts")
   for (const dir of ["toc-toc", "Rent", "dead-poets-society"]) {
     const original = `/${dir}/${{ "toc-toc": "poster.png", Rent: "rent-poster.png", "dead-poets-society": "new-poster.png" }[dir]}`
     const thumbnail = getPosterThumbnail(original)
@@ -35,9 +35,26 @@ test("catalog thumbnails exist and do not substitute a custom poster", () => {
     const image = readFileSync(`public${thumbnail}`)
     assert.equal(image.toString("ascii", 8, 12), "WEBP")
     assert.ok(image.length < readFileSync(`public${original}`).length / 10)
+    const hero = getPosterHero(original)
+    assert.ok(hero.endsWith(".webp"))
+    const heroImage = readFileSync(`public${hero}`)
+    assert.equal(heroImage.toString("ascii", 8, 12), "WEBP")
+    assert.ok(heroImage.length < readFileSync(`public${original}`).length / 10)
+  }
+  const source = readFileSync("data/musicals.ts", "utf8")
+  const castPaths = [...source.matchAll(/image:\s*"(\/[^"]+)"/g)].map(match => match[1])
+  assert.ok(castPaths.length >= 20)
+  for (const path of castPaths) {
+    const thumb = getCastThumbnail(path)
+    assert.notEqual(thumb, path)
+    const image = readFileSync(`public${thumb}`)
+    assert.equal(image.toString("ascii", 8, 12), "WEBP")
+    assert.ok(image.length < readFileSync(`public${path}`).length / 10, `${path} thumbnail is small`)
   }
   const custom = "https://example.test/latest-poster.png"
   assert.equal(getPosterThumbnail(custom), custom)
+  assert.equal(getPosterHero(custom), custom)
+  assert.equal(getCastThumbnail(custom), custom)
 })
 
 function harness() {
