@@ -17,6 +17,7 @@
 - [관리자 공연 관리](admin-performances.md): 기존 공연 수정, 한국 시간 예매 기간, 권한 검사.
 - [아르떼 부원 승인](arte-member-approval.md): 명단 후보 확인, 기존 관리자 검토, 권한 부여.
 - [선예매 규칙](member-presale-two-tickets.md): 승인된 부원 무제한, 계정 예외, 동시성, 취소 처리.
+- [공연 후원](sponsorship.md): 자동 송금 링크, 입금 확인 후 선예매 권한·후원자 크레딧 지급.
 - [추천인 링크 가입](referral-presale-signup.md): 관리자 추천 링크, 선예매 전용 계정, 신규 계정 제한.
 - [본인 예약 취소·재예매](owned-reservation-actions.md): 상태 보존, 새 예약, 소유권 검증.
 - [프로필 관리자 문의](profile-admin-inquiries.md): 접수·답변·재시도·접근 제한.

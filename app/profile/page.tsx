@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Mail, Ticket, Trash2, UserRound } from "lucide-react"
+import { Heart, Mail, Ticket, Trash2, UserRound } from "lucide-react"
 import AccountPageShell from "@/components/auth/account-page-shell"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -36,14 +36,37 @@ export default async function ProfilePage() {
   const supabase = await createAuthServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return <AccountPageShell title="프로필"><ProfileGuide /><LoginCard next="/profile" /></AccountPageShell>
-  const [{ data: isAdmin }, { data: profile, error: profileError }, membershipResult] = await Promise.all([
+  const [{ data: isAdmin }, { data: profile, error: profileError }, membershipResult, sponsorshipResult] = await Promise.all([
     supabase.rpc("is_current_user_admin"),
     supabase.from("profiles")
       .select("display_name, student_id, avatar_url, username, contact_number, profile_completed_at, is_presale_user").eq("id", user.id).maybeSingle(),
     supabase.rpc("get_arte_membership_state", { p_user_id: user.id }),
+    supabase.rpc("get_arte_sponsorship_state", { p_user_id: user.id }),
   ])
   const membershipState = !membershipResult.error && membershipResult.data ? membershipResult.data : undefined
+  const sponsorshipState = !sponsorshipResult.error && sponsorshipResult.data ? sponsorshipResult.data : undefined
   const adminEntry = isAdmin ? <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href="/admin" prefetch={false}>관리자 · 공연 관리</Link></Button> : null
+  const sponsorCard = sponsorshipState && (sponsorshipState.sponsor || sponsorshipState.pendingCount > 0) ? (
+    <Card className="border-amber-200 bg-gradient-to-br from-amber-50 to-white shadow-sm">
+      <CardContent className="flex items-start gap-3 p-5">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-600">
+          <Heart className="h-5 w-5 fill-current" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-base font-bold text-gray-900">아르떼 공연 후원자</p>
+          {sponsorshipState.sponsor && (
+            <p className="mt-0.5 text-sm font-semibold text-amber-800">누적 후원 크레딧 {sponsorshipState.totalCredit.toLocaleString("ko-KR")}</p>
+          )}
+          {sponsorshipState.pendingCount > 0 && (
+            <p className="mt-1 text-sm leading-6 text-gray-600">후원 신청 {sponsorshipState.pendingCount}건이 입금 확인을 기다리고 있어요. 승인되면 공연 선예매 권한과 후원자 크레딧이 지급돼요.</p>
+          )}
+          {sponsorshipState.sponsor && sponsorshipState.pendingCount === 0 && (
+            <p className="mt-1 text-sm leading-6 text-gray-600">후원해주셔서 감사합니다. 공연 선예매 권한이 함께 제공돼요.</p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  ) : null
 
   if (profileError) throw new Error("Profile is temporarily unavailable")
   if (!isProfileComplete(profile)) {
@@ -51,6 +74,7 @@ export default async function ProfilePage() {
       <AccountPageShell title="프로필">
         <ProfileGuide />
         {adminEntry}
+        {sponsorCard}
         {profile?.is_presale_user && <p className="rounded-lg bg-purple-50 p-4 text-sm font-medium text-purple-700">선예매 권한이 있는 계정입니다. 내 정보를 등록하면 일반 예매 시작 전 예매할 수 있어요.</p>}
         <Card className="border-gray-200 bg-white shadow-sm">
           <CardHeader>
@@ -91,6 +115,7 @@ export default async function ProfilePage() {
     <AccountPageShell title="프로필">
       <ProfileGuide />
       {adminEntry}
+      {sponsorCard}
       <ArteMembershipCard initialState={membershipState} />
       {profile?.is_presale_user && <p className="rounded-lg bg-purple-50 p-4 text-sm font-medium text-purple-700">선예매 권한이 있는 계정입니다. 일반 예매 시작 전 예매할 수 있어요.</p>}
       <Card className="border-gray-200 bg-white shadow-sm">

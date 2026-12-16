@@ -3,6 +3,7 @@ import type { Database as GeneratedDatabase } from "./database.generated"
 import type { MembershipState, AdminMembershipRequest } from "./admin-membership"
 import type { SupportInquiryPage } from "./support"
 import type { ReferralLink, ReferralLinkInfo } from "./referral"
+import type { SponsorshipState, SponsorshipSubmission, AdminSponsorshipRequest } from "./sponsorship"
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -154,6 +155,10 @@ export type Database = {
       set_arte_referral_link_active: { Args: { p_admin_id: string; p_link_id: string; p_is_active: boolean }; Returns: { success: boolean; code?: string; link?: ReferralLink } }
       get_arte_referral_link_info: { Args: { p_token: string }; Returns: ReferralLinkInfo }
       redeem_arte_referral: { Args: { p_user_id: string; p_token: string }; Returns: { success: boolean; code?: string; alreadyRedeemed?: boolean } }
+      get_arte_sponsorship_state: { Args: { p_user_id: string }; Returns: SponsorshipState }
+      submit_arte_sponsorship: { Args: { p_user_id: string; p_amount: number; p_message?: string | null }; Returns: { success: boolean; code?: string; sponsorship?: SponsorshipSubmission } }
+      list_arte_sponsorship_requests: { Args: { p_admin_id: string }; Returns: { success: boolean; code?: string; requests?: AdminSponsorshipRequest[]; total?: number } }
+      review_arte_sponsorship: { Args: { p_admin_id: string; p_sponsorship_id: string; p_approve: boolean }; Returns: { success: boolean; code?: string; status?: string } }
       get_account_fan_activity: { Args: { p_user_id: string }; Returns: Json }
       record_account_fan_visit: { Args: { p_user_id: string }; Returns: Json }
       create_account_review: {

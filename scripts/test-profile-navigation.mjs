@@ -24,6 +24,7 @@ const client = {
   rpc: async (name) => {
     if (name === "is_current_user_admin") { events.push("role"); if (roleGate) await roleGate; return { data: isAdmin, error: null } }
     if (name === "get_arte_membership_state") { events.push("membership"); return { data: { eligible: true, status: "unanswered" }, error: null } }
+    if (name === "get_arte_sponsorship_state") { events.push("sponsorship"); return { data: { sponsor: false, totalCredit: 0, approvedCount: 0, pendingCount: 0 }, error: null } }
     throw new Error(`Unexpected RPC: ${name}`)
   },
   auth: { getUser: async () => ({ data: { user }, error: null }) },
@@ -79,7 +80,7 @@ syncGate = new Promise(resolve => { releaseSync = resolve })
 events.length = 0
 const pendingPage = Page()
 await new Promise(setImmediate)
-assert.deepEqual(events, ["role", "profile", "membership"], "Role, profile and membership reads start together after user verification")
+assert.deepEqual(events, ["role", "profile", "membership", "sponsorship"], "Role, profile, membership and sponsorship reads start together after user verification")
 releaseRole(); releaseProfile()
 await new Promise(setImmediate)
 assert.equal(events.filter(event => event === "sync").length, 1, "Legacy claiming starts after the completed profile is known")

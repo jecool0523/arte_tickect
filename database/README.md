@@ -76,6 +76,12 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261216055856 / jekyll_and_hyde_after_school_time` ([검토 SQL](changes/jekyll-and-hyde-after-school-time.sql)): 지킬 앤 하이드의 공연 시간(`time`)과 관람 시간(`runtime`)을 기존 공연과 같은 `방과후`로 설정했습니다.
 
+- `20261216064932 / jekyll_and_hyde_storyteller_role` ([검토 SQL](changes/jekyll-and-hyde-storyteller-role.sql)): 조경윤 배우의 배역 이름을 `???`로, 배역 설명을 "마스크를 쓴 누군가. 한 흥미로운 이야기를 전해준다."로 수정했습니다.
+
+- `20261216065040 / jekyll_and_hyde_kimhyunwoo_intro` ([검토 SQL](changes/jekyll-and-hyde-savage-intro.sql)): 김현우(새비지 경) 배우의 배역 설명을 "지킬을 방해하는 성 주드 병원의 귀족"으로 추가했습니다.
+
+- `20261216065308 / arte_sponsorships` ([검토 SQL](changes/arte-sponsorships.sql)): 아르떼 공연 후원 신청·승인 테이블과 RPC를 추가했습니다. 관리자가 입금을 확인해 승인하면 공연 선예매 권한과 후원자 크레딧(승인 금액)이 지급됩니다.
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.
