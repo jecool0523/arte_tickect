@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const { data: profile, error: profileError } = await authClient.from("profiles")
-      .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", user.id).maybeSingle()
+      .select("username, display_name, student_id, contact_number, profile_completed_at, is_presale_user").eq("id", user.id).maybeSingle()
     if (profileError) return NextResponse.json({ error: "프로필을 확인하지 못했습니다." }, { status: 503, headers })
     if (!isProfileComplete(profile)) return NextResponse.json({ code: "PROFILE_INCOMPLETE", error: "내 정보를 먼저 등록해주세요.", setupUrl: `/profile/setup?next=/performances/${musicalId}/booking` }, { status: 403, headers })
 
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     let access
-    try { access = await getBookingAccess(musicalId, user.id) }
+    try { access = await getBookingAccess(musicalId, user.id, profile?.is_presale_user) }
     catch { return NextResponse.json({ error: "예매 권한을 확인하지 못했습니다." }, { status: 503, headers }) }
     if (!access.isOpen) return NextResponse.json({ code: access.code, error: access.message }, { status: 403, headers })
 

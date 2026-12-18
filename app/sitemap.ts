@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next"
 import { getPublishedMusicals } from "@/lib/server/performances"
 
-export const dynamic = "force-dynamic"
+// Cached sitemap; catalog edits are revalidated hourly instead of querying on every crawl.
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://arte-tickecting.vercel.app"

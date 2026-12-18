@@ -31,6 +31,13 @@ test("show detail has the supplied venue, full poster and booking CTA", async ()
     assert.equal(asset.status, 200)
     assert.match(asset.headers.get("content-type"), /^image\/(png|webp)$/)
   }
+  const castThumbs = [...new Set([...html.matchAll(/\/jekyll-and-hyde\/cast\/thumbs\/[a-z0-9-]+\.webp/g)].map((match) => match[0]))]
+  assert.equal(castThumbs.length, 9)
+  for (const path of castThumbs) {
+    const asset = await get(path)
+    assert.equal(asset.status, 200, path)
+    assert.match(asset.headers.get("content-type"), /^image\/webp$/)
+  }
 })
 
 test("booking period and seat inventory are available without booking a seat", async () => {

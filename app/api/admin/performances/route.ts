@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { revalidatePath } from "next/cache"
 import { createAuthServerClient } from "@/lib/server/supabase-auth"
 import { createServerClient } from "@/lib/server/supabase-admin"
 import { enforceRateLimit } from "@/lib/server/rate-limit"
@@ -37,6 +38,12 @@ export async function PATCH(request: NextRequest) {
     const { error } = await auth.client!.rpc("save_admin_performance", { p_musical_id: body.musicalId, p_details: body.details, p_start: body.startTime, p_end: body.endTime })
     if (error) throw error
     invalidatePerformanceSettings()
+    // Public catalog pages are ISR-cached; purge them so edits show immediately.
+    revalidatePath("/")
+    revalidatePath("/performances")
+    revalidatePath("/seat-views")
+    revalidatePath(`/performances/${body.musicalId}`)
+    revalidatePath(`/performances/${body.musicalId}/seat-view`)
     return NextResponse.json({ success: true }, { headers })
   } catch (error) {
     if (error instanceof RequestBodyError) return NextResponse.json({ error: "입력한 공연 정보와 예매 기간을 확인해주세요." }, { status: error.status, headers })

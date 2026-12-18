@@ -5,7 +5,9 @@ const require = createRequire(import.meta.url)
 const ts = require("typescript")
 const { NextRequest } = require("next/server")
 let user = null, isAdmin = false, writes = [], invalidations = 0, saveError = null, rate = { allowed: true, unavailable: false }
+const revalidatedPaths = []
 const mocks = {
+  "next/cache": { revalidatePath: (path) => revalidatedPaths.push(path) },
   "@/lib/server/supabase-auth": { createAuthServerClient: async () => ({ auth: { getUser: async () => ({ data: { user } }) }, rpc: async (name,args) => {
     if(name === "is_current_user_admin")return { data: isAdmin, error: null }
     writes.push({name,args}); return { error: saveError }
@@ -35,6 +37,7 @@ assert.equal(invalidations,0,"Unauthorized or invalid requests cannot invalidate
 const result=await route.PATCH(request(valid)); assert.equal(result.status,200); assert.match(result.headers.get("Cache-Control"),/private.*no-store/)
 assert.equal(writes.length,1); assert.equal(writes[0].name,"save_admin_performance"); assert.equal(writes[0].args.p_musical_id,"toctoc")
 assert.equal(invalidations,1,"Successful admin save refreshes public settings")
+assert.ok(revalidatedPaths.includes("/") && revalidatedPaths.includes("/performances/toctoc"), "ISR catalog pages are revalidated")
 saveError = { code: "test-unavailable" }
 assert.equal((await route.PATCH(request(valid))).status,503)
 assert.equal(invalidations,1,"Failed save does not invalidate settings")

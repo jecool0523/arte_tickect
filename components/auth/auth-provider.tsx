@@ -1,7 +1,6 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import { getSupabaseBrowserClient } from "@/lib/supabase"
 import type { Session, User } from "@supabase/supabase-js"
 
 type AuthContextValue = {
@@ -14,33 +13,68 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+// The Supabase browser SDK is ~50 KB; load it after hydration instead of
+// shipping it in the first-paint bundle of every public page.
+let supabaseModule: Promise<typeof import("@/lib/supabase")> | null = null
+function loadSupabase() {
+  supabaseModule ??= import("@/lib/supabase")
+  return supabaseModule
+}
+
+type IdleScheduler = {
+  requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+  cancelIdleCallback?: (handle: number) => void
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
   const refresh = async () => {
-    const supabase = getSupabaseBrowserClient()
-    const { data: { session } } = await supabase.auth.getSession()
+    const { getSupabaseBrowserClient } = await loadSupabase()
+    const { data: { session } } = await getSupabaseBrowserClient().auth.getSession()
     setSession(session)
   }
 
   const signOut = async () => {
-    const supabase = getSupabaseBrowserClient()
-    const { error } = await supabase.auth.signOut()
+    const { getSupabaseBrowserClient } = await loadSupabase()
+    const { error } = await getSupabaseBrowserClient().auth.signOut()
     if (error) throw error
     setSession(null)
   }
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient()
+    let active = true
+    let unsubscribe: (() => void) | undefined
 
-    // Supabase emits INITIAL_SESSION after restoring the persisted browser session.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
-      setSession(session)
-      setLoading(false)
-    })
+    const start = async () => {
+      try {
+        const { getSupabaseBrowserClient } = await loadSupabase()
+        if (!active) return
+        const supabase = getSupabaseBrowserClient()
 
-    return () => subscription.unsubscribe()
+        // Supabase emits INITIAL_SESSION after restoring the persisted browser session.
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
+          setSession(session)
+          setLoading(false)
+        })
+        unsubscribe = () => subscription.unsubscribe()
+      } catch {
+        if (active) setLoading(false)
+      }
+    }
+
+    const idleWindow = window as unknown as IdleScheduler
+    const handle = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(() => { void start() }, { timeout: 1200 })
+      : window.setTimeout(() => { void start() }, 1)
+
+    return () => {
+      active = false
+      if (idleWindow.requestIdleCallback) idleWindow.cancelIdleCallback?.(handle)
+      else window.clearTimeout(handle)
+      unsubscribe?.()
+    }
   }, [])
 
   return (

@@ -17,9 +17,12 @@ export default async function OwnedTicketPage({ params }: { params: Promise<{ so
   const { sourceId, bookingId } = await params
   const path = `/profile/bookings/${encodeURIComponent(sourceId)}/${encodeURIComponent(bookingId)}`
   const { user, supabase } = await requireAuthUser(path)
-  const reservation = await getOwnedReservation(supabase, user.id, sourceId, bookingId)
+  const [reservation, liveMusical] = await Promise.all([
+    getOwnedReservation(supabase, user.id, sourceId, bookingId),
+    sourceId === "legacy" ? Promise.resolve(null) : getLiveMusical(sourceId),
+  ])
   if (!reservation) notFound()
-  const musical = reservation.sourceId === "legacy" ? null : await getLiveMusical(reservation.sourceId)
+  const musical = reservation.sourceId === "legacy" ? null : liveMusical
   const ticket = { ...reservationTicketData(reservation), ...(musical ? { musicalTitle: musical.title, musicalDate: musical.date, musicalTime: musical.time, venue: musical.venue } : {}) }
   return (
     <AccountPageShell title="내 티켓">

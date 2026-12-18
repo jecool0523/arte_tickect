@@ -12,6 +12,10 @@ const castSchema = z.array(z.object({
   name: z.string().trim().min(1).max(100),
   actor: z.string().trim().min(1).max(100),
   intro: z.string().trim().max(1000).default(""),
+  // Local cast photo path (or HTTPS URL). Stored in performance_settings.cast_members.
+  image: z.string().trim().max(2000).refine((value) => /^\/(?!\/)/.test(value) || (() => {
+    try { return new URL(value).protocol === "https:" } catch { return false }
+  })(), "배우 사진은 사이트 내 경로나 HTTPS 주소를 사용해주세요.").optional(),
 })).max(100)
 
 function readCast(value: unknown) {

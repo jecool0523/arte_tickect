@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { isKnownMusicalId } from "@/lib/musical-config"
 import { getCastThumbnail, getPosterHero } from "@/lib/poster-thumbnail"
 import type { MusicalInfo } from "@/types/musical"
+import type { PublicReviewRow } from "@/types/supabase"
 
 const ReviewSection = dynamic(() => import("@/components/review-section"), {
   loading: () => <p role="status" className="py-6 text-center text-sm text-gray-500">리뷰를 불러오는 중…</p>,
@@ -22,6 +23,7 @@ interface MusicalDetailProps {
   onNavigateToBooking: () => void
   isCheckingBookingPeriod?: boolean
   seatViewHref?: string
+  initialReviews?: PublicReviewRow[]
 }
 
 const tabs = ["공연정보", "캐스트", "기대평/관람후기"] as const
@@ -51,6 +53,7 @@ export default function MusicalDetail({
   onNavigateToBooking,
   isCheckingBookingPeriod = false,
   seatViewHref,
+  initialReviews,
 }: MusicalDetailProps) {
   const hasBooking = isKnownMusicalId(musicalInfo.id)
   const [activeTab, setActiveTab] = useState<DetailTab>("공연정보")
@@ -209,7 +212,7 @@ export default function MusicalDetail({
           {hasBooking && activeTab === "기대평/관람후기" && (
             <div>
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">기대평/관람후기</h3>
-              <ReviewSection key={musicalInfo.id} musicalId={musicalInfo.id} />
+              <ReviewSection key={musicalInfo.id} musicalId={musicalInfo.id} initialReviews={initialReviews} />
             </div>
           )}
         </div>

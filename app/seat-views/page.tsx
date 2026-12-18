@@ -6,7 +6,7 @@ import { getSeatView } from "@/lib/seat-view"
 import { getPublishedMusicals } from "@/lib/server/performances"
 
 export const metadata: Metadata = { title: "좌석별 시야" }
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 export default async function SeatViewsPage() {
   const musicals = (await getPublishedMusicals()).filter(({ id, venue }) => getSeatView(id, venue))

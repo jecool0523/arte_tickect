@@ -51,6 +51,17 @@ test("catalog thumbnails and detail/cast assets are lightweight webp files", () 
     assert.equal(image.toString("ascii", 8, 12), "WEBP")
     assert.ok(image.length < readFileSync(`public${path}`).length / 10, `${path} thumbnail is small`)
   }
+  const jekyllCastSql = readFileSync("database/changes/jekyll-and-hyde-cast-photos.sql", "utf8")
+  const jekyllCastImages = [...new Set([...jekyllCastSql.matchAll(/\/jekyll-and-hyde\/cast\/[a-z0-9-]+\.webp/g)].map((match) => match[0]))]
+  assert.equal(jekyllCastImages.length, 9)
+  for (const path of jekyllCastImages) {
+    const thumb = getCastThumbnail(path)
+    assert.notEqual(thumb, path)
+    const image = readFileSync(`public${thumb}`)
+    assert.equal(image.toString("ascii", 8, 12), "WEBP")
+    assert.ok(image.length < 20_000, `${path} jekyll thumbnail is small`)
+    assert.ok(image.length < readFileSync(`public${path}`).length / 5, `${path} jekyll thumbnail is smaller than original`)
+  }
   const custom = "https://example.test/latest-poster.png"
   assert.equal(getPosterThumbnail(custom), custom)
   assert.equal(getPosterHero(custom), custom)

@@ -19,9 +19,12 @@ const failureMessages: Record<string, string> = {
 
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
-  const { data, error } = await createServerClient().rpc("get_arte_referral_link_info", { p_token: token })
   const auth = await createAuthServerClient()
-  const { data: { user: viewer } } = await auth.auth.getUser()
+  // Independent reads: the referral link info and the viewer session.
+  const [{ data, error }, { data: { user: viewer } }] = await Promise.all([
+    createServerClient().rpc("get_arte_referral_link_info", { p_token: token }),
+    auth.auth.getUser(),
+  ])
   const loggedIn = Boolean(viewer)
   const valid = !error && data?.valid === true
   const isMemberLink = valid && data?.kind === "member"

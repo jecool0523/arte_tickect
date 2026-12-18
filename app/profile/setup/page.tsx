@@ -12,9 +12,7 @@ export const dynamic = "force-dynamic"
 
 export default async function ProfileSetupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const nextPath = safeProfileNext((await searchParams).next)
-  const { supabase, user } = await requireAuthUser(`/profile/setup?next=${encodeURIComponent(nextPath)}`, true)
-  const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
-  if (error) throw new Error("Profile is temporarily unavailable")
+  const { user, profile } = await requireAuthUser(`/profile/setup?next=${encodeURIComponent(nextPath)}`, true)
   if (isProfileComplete(profile)) redirect(nextPath)
   return (
     <AccountPageShell title="내 정보 등록">

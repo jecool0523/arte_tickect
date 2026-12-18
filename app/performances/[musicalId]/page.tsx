@@ -1,11 +1,19 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import PerformanceDetailPage from "@/components/performance-detail-page"
+import { isKnownMusicalId } from "@/lib/musical-config"
 import { getSeatView } from "@/lib/seat-view"
-import { getPublishedMusical } from "@/lib/server/performances"
-export const dynamic = "force-dynamic"
+import { getPublishedMusical, getPublishedMusicals } from "@/lib/server/performances"
+import { getPublicReviews } from "@/lib/server/reviews"
+export const revalidate = 60
 
 type PerformancePageProps = { params: Promise<{ musicalId: string }> }
+
+// Pre-render the known catalog at build time so detail pages are CDN-cached;
+// DB-only performances not listed here are still rendered on demand.
+export async function generateStaticParams() {
+  return (await getPublishedMusicals()).map(({ id }) => ({ musicalId: id }))
+}
 
 export async function generateMetadata({ params }: PerformancePageProps): Promise<Metadata> {
   const { musicalId } = await params
@@ -33,5 +41,10 @@ export default async function PerformancePage({ params }: PerformancePageProps) 
   const { musicalId } = await params
   const musical = await getPublishedMusical(musicalId)
   if (!musical) notFound()
-  return <PerformanceDetailPage musical={musical} hasSeatView={Boolean(getSeatView(musical.id, musical.venue))} />
+  // The review tab is client-lazy; including the list in this ISR render removes
+  // an /api/reviews round trip (and DB query) every time the tab is opened.
+  const initialReviews = isKnownMusicalId(musical.id)
+    ? await getPublicReviews(musical.id).catch(() => undefined)
+    : undefined
+  return <PerformanceDetailPage musical={musical} hasSeatView={Boolean(getSeatView(musical.id, musical.venue))} initialReviews={initialReviews} />
 }

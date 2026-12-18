@@ -15,6 +15,21 @@
 
 Next 빌드와 타입 검사를 동시에 실행하지 않습니다. 회귀 스크립트의 성공은 실제 Google 로그인이나 운영 좌석 동시성 검사를 대신하지 않습니다. 현재 `pnpm lint`는 레거시 `next lint` 명령이므로 검증에는 직접 ESLint 또는 빌드 내 린트 검사를 사용합니다.
 
+## 성능 기준 (2026-12-18)
+
+- Vercel 함수 리전은 `vercel.json`의 `regions: ["icn1"]`(서울)로 고정합니다. Supabase DB(`ap-northeast-2`, 서울)와 같은 리전이어야 하며, 기본값 `iad1`(미국 동부)로 되돌리면 Supabase 왕복이 쿼리마다 약 200ms씩 늘어 예매·프로필·좌석 조회가 다시 느려집니다.
+- 공개 카탈로그 페이지(`/`, `/performances`, `/performances/[musicalId]`, `/seat-views`)는 ISR(`revalidate = 60`)입니다. 공연 관리 저장 API는 `invalidatePerformanceSettings()` 뒤 `revalidatePath`로 해당 페이지를 즉시 무효화합니다. 공개 페이지에 쿠키/요청별 데이터를 추가하면 ISR이 해제되므로 개인화 데이터는 클라이언트나 별도 라우트에서 읽습니다.
+- `middleware`는 `sb-…-auth-token` 쿠키가 없는 익명 요청에서는 Supabase 클라이언트를 만들지 않고 통과시킵니다. 익명 공개 조회에 세션 갱신을 강제하지 않습니다.
+- 예매·좌석 페이지는 서버에서 `getBookingAccess`와 좌석 현황을 미리 읽어 첫 렌더에 전달하고, 클라이언트는 값이 없을 때만 `/api/booking-period`·`/api/seats`를 호출합니다. `book_musical_seats`의 원자적 재검사는 그대로입니다. 서버 조회는 순차 체인 대신 `Promise.all`/`Promise.allSettled`로 묶습니다.
+- 공연 상세 페이지(ISR)가 공개 리뷰 목록도 함께 렌더해 리뷰 탭을 열 때 `/api/reviews`를 다시 호출하지 않습니다. 리뷰 등록·삭제 뒤에는 클라이언트가 최신 목록을 다시 읽습니다.
+- 미들웨어는 공개 카탈로그 경로(`/`, `/performances/**`, `/seat-views`, `/club`, `/reviews`)와 공개 읽기(`/api/seats/*`, `GET /api/reviews`)에서 세션 갱신을 건너뜁니다. `middleware.ts` matcher에서도 같은 공개 경로를 제외해 미들웨어 자체가 실행되지 않습니다. 인증이 필요한 `/profile`, 예매 경로, `POST /api/reviews` 등은 기존처럼 갱신합니다. matcher를 바꿀 때는 `/performances/<id>/booking` 같은 하위 경로가 제외되지 않는지 확인합니다.
+- `POST /api/bookings/[musicalId]`는 이미 읽은 프로필의 `is_presale_user`를 `getBookingAccess`에 넘겨 프로필 재조회를 없앴고, `requireAdminUser`는 프로필 행을 읽지 않고 역할 RPC만 확인합니다. OAuth 콜백의 초대 링크 `redeem_arte_referral`은 아바타 동기화·프로필 조회와 병렬로 실행합니다.
+- 리뷰 섹션은 로그인 여부만으로 관리자 RPC를 미리 호출하지 않고, 작성 토큰 없이 삭제를 시도할 때만 `is_current_user_admin`을 확인합니다(실제 권한은 삭제 API·DB가 재검사).
+- `sitemap.xml`과 좌석 시야 페이지는 정적 캐시(ISR)로 제공해 크롤러/방문마다 DB 설정을 다시 읽지 않습니다. 좌석 시야 사진이 등록되면 `generateStaticParams`가 해당 경로를 빌드에 포함합니다.
+- `FanExperienceProvider`는 한국 시간 기준 방문 기록과 경험치 스냅샷을 `localStorage`(`arte-fan-visit:<userId>`, `arte-fan-cache:<userId>`)에 저장해 같은 날 재방문(새로고침)에는 `/api/profile/fan-experience`를 다시 호출하지 않습니다. 방문일이 바뀌거나 탭 복귀·활동 변경 이벤트가 있으면 기존처럼 서버에서 갱신합니다.
+- 홈 첫 화면 포스터 2개는 `priority`/`fetchPriority="high"`로 즉시 로드하고, 목록 썸네일은 320px WebP(`poster-thumb.webp`), 헤더 로고는 64px WebP(`arte_logo.webp`)를 사용합니다. Supabase 브라우저 SDK는 `AuthProvider`에서 유휴 시간에 동적으로 불러 초기 JS에서 제외합니다.
+- 2026-12-18 PageSpeed Insights(모바일, 홈) 기준 성능 96, FCP 0.9s, LCP 2.2s, TBT 80ms, CLS 0이었으며 LCP 이미지 지연 로딩, 이미지 용량(97KiB), `전체 보기` 링크 문구를 수정했습니다.
+
 ## 관리자 운영
 
 - 공연 관리: `/admin`에서 기존 3개 공연 정보와 일반 예매 기간을 수정합니다. 시간 입력은 한국 시간입니다. 신규 공연/좌석 배치 생성은 코드·DB 변경이 필요합니다. [공연 관리](docs/admin-performances.md).
@@ -30,6 +45,11 @@ Next 빌드와 타입 검사를 동시에 실행하지 않습니다. 회귀 스�
 - 취소: 본인이 `/profile/bookings`에서 확인 후 처리합니다. DB 행은 삭제하지 않고 상태만 취소하며 좌석·선예매 수량·팬 XP에 반영됩니다.
 - 재예매: 기간·권한·한도를 먼저 확인하지만 새 좌석 확보를 보장하지 않습니다. 이전 예약을 복구하는 작업이 아닙니다. [예약 동작](docs/owned-reservation-actions.md).
 - 탈퇴: 기존 서버 경로로 처리합니다. 예약/리뷰의 FK를 `SET NULL`하는 것만으로 개인정보가 익명화되는 것은 아닙니다. 문의와 방문은 계정 삭제 시 삭제됩니다.
+
+## 캐스트 사진
+
+- `data/musicals.ts`의 캐스트는 `image` 경로를 직접 가지고, DB 전용 공연(지킬 앤 하이드)은 `performance_settings.cast_members` 항목의 `image`를 `applyPerformanceSettings`가 읽습니다. 사진 파일은 `public/<공연>/cast/...`에 두고 160px 아바타를 `lib/poster-thumbnail.ts`의 `castThumbnails`에 매핑합니다. 새 사진을 추가할 때는 `image`에 원본 경로를 넣고 반드시 썸네일 매핑도 함께 추가하며, DB만 바꾸고 앱을 배포하지 않으면 기존 배포본은 `image`를 무시합니다.
+- 지킬 앤 하이드 9명 사진: `public/jekyll-and-hyde/cast/<배우>.webp`(900px 이하)와 `cast/thumbs/<배우>.webp`(160×160). 사진이 없는 캐스트는 기존처럼 기본 아이콘으로 표시됩니다.
 
 ## 장애 확인
 

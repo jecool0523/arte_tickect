@@ -116,4 +116,14 @@ assert.equal(calls.length, failed + 3, "Refreshes received in flight coalesce in
 cleanup()
 assert.equal(listeners.size, 0)
 assert.equal(calls.at(-1).signal.aborted, true)
-console.log("Fan experience provider: daily recording, incomplete and failed writes, visibility, recovery and cleanup passed.")
+
+// A same-day remount reuses the cached visit snapshot instead of calling the API again.
+const callsBeforeRemount = calls.length
+const stateBeforeRemount = stateHistory.length
+module.exports.FanExperienceProvider({ children: null })
+const cleanupRemount = effect.callback()
+await flush()
+assert.equal(calls.length, callsBeforeRemount, "A same-day reload does not POST or GET again")
+assert.ok(stateHistory.slice(stateBeforeRemount).some(value => value?.experience?.level === level), "Cached experience renders immediately")
+cleanupRemount()
+console.log("Fan experience provider: daily recording, incomplete and failed writes, visibility, recovery, same-day cache reuse and cleanup passed.")

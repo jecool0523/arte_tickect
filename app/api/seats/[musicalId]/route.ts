@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server"
-import { createServerClient } from "@/lib/server/supabase-admin"
-import {
-  buildUnavailableSeats,
-  getBookingTableName,
-  summarizeBookings,
-} from "@/lib/musical-config"
+import { getBookingTableName } from "@/lib/musical-config"
+import { getSeatInventory } from "@/lib/server/seat-inventory"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -28,23 +24,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ mus
   }
 
   try {
-    // One round trip: the same confirmed rows feed both the seat map and the statistics.
-    const { data: bookings, error } = await createServerClient()
-      .from(tableName)
-      .select("selected_seats, seat_grade, student_id")
-      .eq("status", "confirmed")
-
-    if (error) {
-      console.error("Seat status query failed", { code: error.code })
-      return inventoryUnavailable()
-    }
+    const { unavailableSeats, statistics } = await getSeatInventory(musicalId)
 
     return NextResponse.json(
       {
         success: true,
-        unavailableSeats: buildUnavailableSeats(bookings),
-        statistics: summarizeBookings(bookings),
-        message: bookings?.length ? `${bookings.length} bookings loaded.` : "No bookings yet. All seats are selectable.",
+        unavailableSeats,
+        statistics,
+        message: statistics.total_bookings ? `${statistics.total_bookings} bookings loaded.` : "No bookings yet. All seats are selectable.",
         timestamp: new Date().toISOString(),
       },
       { headers },

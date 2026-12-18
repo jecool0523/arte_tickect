@@ -30,16 +30,20 @@ export async function GET(request: NextRequest) {
     const supabase = await createAuthServerClient()
     const { error, data } = await supabase.auth.exchangeCodeForSession(code)
     if (!error && data.user) {
-      // Avatar sync (Google/Kakao metadata) and the profile read are independent; run them together.
-      const [, { data: profile }] = await Promise.all([
+      // Avatar sync (Google/Kakao metadata), the profile read, and invite-link
+      // redemption are independent; run them together instead of chaining.
+      const referralRequest = referralToken && /^[a-f0-9]{32,128}$/.test(referralToken)
+        ? createServerClient().rpc("redeem_arte_referral", { p_user_id: data.user.id, p_token: referralToken })
+        : null
+      const [, { data: profile }, referralResult] = await Promise.all([
         syncProfileFromAuth(data.user.id, data.user),
         supabase.from("profiles")
           .select("username, display_name, student_id, contact_number, profile_completed_at").eq("id", data.user.id).maybeSingle(),
+        referralRequest,
       ])
       // Invite links apply to new accounts at sign-in and can also upgrade existing accounts.
-      if (referralToken && /^[a-f0-9]{32,128}$/.test(referralToken)) {
-        const { data: redemption, error: referralError } = await createServerClient()
-          .rpc("redeem_arte_referral", { p_user_id: data.user.id, p_token: referralToken })
+      if (referralResult) {
+        const { data: redemption, error: referralError } = referralResult
         if (referralError || !redemption?.success) {
           console.error("Referral redemption skipped", { code: referralError?.code ?? redemption?.code })
         }

@@ -18,7 +18,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
       <header className="shrink-0 bg-gray-50 dark:bg-gray-900">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2 sm:px-6">
           <h1 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
-            <Image src="/arte_logo.ico" alt="" width={32} height={32} loading="eager" unoptimized className="shrink-0 rounded-lg bg-white" />
+            <Image src="/arte_logo.webp" alt="" width={32} height={32} loading="eager" unoptimized className="shrink-0 rounded-lg bg-white" />
             아르떼
           </h1>
           <Button asChild size="icon" variant="ghost" className="h-11 w-11 rounded-full text-purple-700 hover:bg-purple-50 hover:text-purple-800 dark:text-purple-300 dark:hover:bg-gray-800">
@@ -37,7 +37,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6">
               <h2 id="performance-list-heading" className="text-xl font-bold text-gray-900 dark:text-white">공연 목록</h2>
               <Link href="/performances" className="inline-flex min-h-11 items-center gap-1 rounded text-sm font-medium text-purple-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 dark:text-purple-300">
-                전체 보기 <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                전체 공연 보기 <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </div>
             {musicals.length ? (
@@ -54,6 +54,10 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
                         alt=""
                         fill
                         unoptimized
+                        // The first two posters sit in the initial viewport; lazy-loading
+                        // them made the LCP image wait for hydration.
+                        priority={index < 2}
+                        fetchPriority={index < 2 ? "high" : undefined}
                         sizes="(min-width: 640px) 160px, 38vw"
                         className="object-cover"
                       />

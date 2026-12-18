@@ -13,8 +13,10 @@ export const metadata: Metadata = {
 export default async function BookingCompletePage({ params }: { params: Promise<{ musicalId: string }> }) {
   const { musicalId } = await params
   if (!isKnownMusicalId(musicalId)) notFound()
-  const musical = await getLiveMusical(musicalId)
+  const [, musical] = await Promise.all([
+    requireAuthUser(`/performances/${musicalId}/booking/complete`),
+    getLiveMusical(musicalId),
+  ])
   if (!musical) notFound()
-  await requireAuthUser(`/performances/${musicalId}/booking/complete`)
   return <BookingCompleteRoutePage musical={musical} />
 }

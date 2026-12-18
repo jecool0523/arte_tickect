@@ -6,21 +6,51 @@ import SeatSelectionWindow from "@/components/seat-selection-window"
 import { summarizeSeatGrades } from "@/lib/seat-map"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { useToast } from "@/hooks/use-toast"
-import { createEmptyUnavailableSeats } from "@/lib/musical-config"
+import { createEmptyUnavailableSeats, type SeatStatistics, type UnavailableSeats } from "@/lib/musical-config"
+import type { BookingAccess } from "@/lib/booking-access"
 import type { SeatViewLayout } from "@/lib/seat-view"
 import type { MusicalInfo } from "@/types/musical"
 import { MAX_BOOKING_SEATS } from "@/lib/security/validation"
 
-export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { musical: MusicalInfo; seatViewLayout?: SeatViewLayout }) {
+type SeatInventorySnapshot = {
+  unavailableSeats: UnavailableSeats
+  statistics: SeatStatistics
+}
+
+const emptyStatistics: SeatStatistics = { total_bookings: 0, total_seats_booked: 0, unique_students: 0 }
+
+function maxSeatsFor(access?: BookingAccess) {
+  if (!access) return 0
+  return access.presale && typeof access.presaleRemaining === "number"
+    ? Math.min(MAX_BOOKING_SEATS, access.presaleRemaining) : MAX_BOOKING_SEATS
+}
+
+export default function SeatSelectionRoutePage({
+  musical,
+  seatViewLayout,
+  initialAccess,
+  initialInventory,
+}: {
+  musical: MusicalInfo
+  seatViewLayout?: SeatViewLayout
+  initialAccess?: BookingAccess
+  initialInventory?: SeatInventorySnapshot
+}) {
   const router = useRouter()
   const { toast } = useToast()
   const { hydrated, getDraft, updateDraft } = useBookingDrafts()
   const draft = getDraft(musical.id)
   const guardShownRef = useRef(false)
-  const [maxSelectableSeats, setMaxSelectableSeats] = useState(0)
+  const [maxSelectableSeats, setMaxSelectableSeats] = useState(() => maxSeatsFor(initialAccess))
 
   useEffect(() => {
     if (!hydrated || !draft.accessGranted) return
+    // The server already resolved the booking window (and quota) for this render.
+    if (initialAccess) {
+      if (!initialAccess.isOpen) { router.replace(`/performances/${musical.id}/booking`); return }
+      setMaxSelectableSeats(maxSeatsFor(initialAccess))
+      return
+    }
     let cancelled = false
     setMaxSelectableSeats(0)
     void (async () => {
@@ -40,10 +70,10 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
       }
     })()
     return () => { cancelled = true }
-  }, [draft.accessGranted, hydrated, musical.id, router, toast])
-  const [unavailableSeats, setUnavailableSeats] = useState<Record<string, Record<string, string[]>>>(createEmptyUnavailableSeats())
-  const [connectionStatus, setConnectionStatus] = useState<"connected" | "loading" | "error">("loading")
-  const [statistics, setStatistics] = useState({ total_bookings: 0, total_seats_booked: 0, unique_students: 0 })
+  }, [draft.accessGranted, hydrated, initialAccess, musical.id, router, toast])
+  const [unavailableSeats, setUnavailableSeats] = useState<UnavailableSeats>(() => initialInventory?.unavailableSeats ?? createEmptyUnavailableSeats())
+  const [connectionStatus, setConnectionStatus] = useState<"connected" | "loading" | "error">(initialInventory ? "connected" : "loading")
+  const [statistics, setStatistics] = useState<SeatStatistics>(() => initialInventory?.statistics ?? emptyStatistics)
 
   useEffect(() => {
     if (!hydrated || draft.accessGranted) return
@@ -66,7 +96,7 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
         if (cancelled) return
         if (!data.success || data.needsSetup) throw new Error("seat status unavailable")
         setUnavailableSeats(data.unavailableSeats || createEmptyUnavailableSeats())
-        setStatistics(data.statistics || { total_bookings: 0, total_seats_booked: 0, unique_students: 0 })
+        setStatistics(data.statistics || emptyStatistics)
         setConnectionStatus("connected")
       } catch {
         if (!cancelled) {
@@ -75,13 +105,19 @@ export default function SeatSelectionRoutePage({ musical, seatViewLayout }: { mu
       }
     }
 
-    void loadSeatStatus()
-    const interval = window.setInterval(loadSeatStatus, 5000)
+    // The server prefetched the current inventory; only poll for changes.
+    if (!initialInventory) void loadSeatStatus()
+    const refreshWhenVisible = () => { if (document.visibilityState === "visible") void loadSeatStatus() }
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== "hidden") void loadSeatStatus()
+    }, 5000)
+    document.addEventListener("visibilitychange", refreshWhenVisible)
     return () => {
       cancelled = true
       window.clearInterval(interval)
+      document.removeEventListener("visibilitychange", refreshWhenVisible)
     }
-  }, [draft.accessGranted, hydrated, musical.id])
+  }, [draft.accessGranted, hydrated, initialInventory, musical.id])
 
   if (!hydrated || !draft.accessGranted) {
     return <div className="flex min-h-[100dvh] items-center justify-center text-sm text-gray-500">예매 단계를 확인하고 있습니다.</div>

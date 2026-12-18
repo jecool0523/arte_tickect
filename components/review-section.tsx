@@ -43,9 +43,9 @@ function parseMediaUrls(urlJson: string | null): string[] {
   }
 }
 
-export default function ReviewSection({ musicalId }: { musicalId: string }) {
-  const [reviews, setReviews] = useState<Review[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+export default function ReviewSection({ musicalId, initialReviews }: { musicalId: string; initialReviews?: Review[] }) {
+  const [reviews, setReviews] = useState<Review[]>(initialReviews ?? [])
+  const [isLoading, setIsLoading] = useState(!initialReviews)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [previews, setPreviews] = useState<PreviewMedia[]>([])
@@ -53,15 +53,6 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const { user } = useAuth()
-  const [isAdmin, setIsAdmin] = useState(false)
-
-  useEffect(() => {
-    if (!user) { setIsAdmin(false); return }
-    let active = true
-    // UI hint only; the admin API and DB recheck the role on every deletion.
-    void getSupabaseBrowserClient().rpc("is_current_user_admin").then(({ data }) => { if (active) setIsAdmin(data === true) })
-    return () => { active = false }
-  }, [user])
 
   const [form, setForm] = useState({
     name: "",
@@ -89,8 +80,10 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
   }, [musicalId, toast])
 
   useEffect(() => {
+    // The server already embedded the cached review list for this show.
+    if (initialReviews) return
     fetchReviews()
-  }, [fetchReviews])
+  }, [fetchReviews, initialReviews])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
@@ -183,7 +176,14 @@ export default function ReviewSection({ musicalId }: { musicalId: string }) {
 
   const handleDelete = async (id: number) => {
     const storedToken = localStorage.getItem(`review-deletion-token:${id}`)
-    if (isAdmin && !storedToken) {
+    // Role hint is only needed when deleting without the author's own token;
+    // the admin API and DB recheck the role on every deletion.
+    let canDeleteAsAdmin = false
+    if (user && !storedToken) {
+      const { data } = await getSupabaseBrowserClient().rpc("is_current_user_admin")
+      canDeleteAsAdmin = data === true
+    }
+    if (canDeleteAsAdmin && !storedToken) {
       if (!confirm("관리자 권한으로 이 리뷰를 삭제할까요? 삭제 후 되돌릴 수 없습니다.")) return
       const response = await fetch("/api/admin/reviews", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId: id }) })
       if (response.ok) {

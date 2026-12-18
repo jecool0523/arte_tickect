@@ -29,8 +29,13 @@ export default async function ReservationHistoryPage() {
       <Button asChild className="bg-purple-600 text-white hover:bg-purple-700"><Link href="/profile/setup?next=%2Fprofile%2Fbookings" prefetch={false}>내 정보 입력하기</Link></Button>
     </CardContent></Card></AccountPageShell>
   )
-  const sync = await syncLegacyBookings(user.id)
-  const { reservations, unavailable } = await getOwnedReservations(supabase, user.id)
+  const [sync, initial] = await Promise.all([
+    syncLegacyBookings(user.id),
+    getOwnedReservations(supabase, user.id),
+  ])
+  const { reservations, unavailable } = sync.linked_count > 0
+    ? await getOwnedReservations(supabase, user.id)
+    : initial
   return (
     <AccountPageShell title="예약 내역">
       <Link href="/profile" className="inline-block text-sm font-medium text-purple-600 hover:text-purple-700">프로필로 돌아가기</Link>

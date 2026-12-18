@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import PerformanceList from "@/components/performance-list"
 import { getPublishedMusicals } from "@/lib/server/performances"
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: "공연 목록",

@@ -91,7 +91,6 @@ body {
   from {
     opacity: 0;
     transform: translateY(var(--stagger-distance));
-    filter: blur(var(--stagger-blur));
   }
 }
 
@@ -125,7 +124,6 @@ body {
   from {
     opacity: 0;
     scale: 0.65;
-    filter: blur(2px);
   }
 }
 

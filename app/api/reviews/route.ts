@@ -7,10 +7,10 @@ import { readJsonBody, RequestBodyError } from "@/lib/security/request"
 import { createReviewSchema } from "@/lib/security/validation"
 import { isKnownMusicalId } from "@/lib/musical-config"
 import { isAllowedReviewMediaUrl } from "@/lib/security/validation"
+import { publicReviewSelect } from "@/lib/reviews"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
-const publicReviewSelect = "id, musical_id, user_name, content, image_url, rating, created_at"
 
 export async function GET(request: NextRequest) {
   const musicalId = request.nextUrl.searchParams.get("musicalId")

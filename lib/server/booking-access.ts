@@ -1,11 +1,22 @@
 import "server-only"
+import type { BookingAccess } from "@/lib/booking-access"
 import { createServerClient } from "@/lib/server/supabase-admin"
 
 // Display/preflight only: book_musical_seats rechecks time and permission atomically.
-export async function getBookingAccess(musicalId: string, userId: string | null) {
+// `presaleProfile` lets pages that already read the profile skip a second profiles query.
+export async function getBookingAccess(
+  musicalId: string,
+  userId: string | null,
+  presaleProfile?: boolean,
+): Promise<BookingAccess> {
   const client = createServerClient()
-  const { data: period, error } = await client.from("arte_musical_application_period")
+  const periodQuery = client.from("arte_musical_application_period")
     .select("start_time, end_time").eq("musical_name", musicalId).single()
+  const profileQuery = userId && presaleProfile === undefined
+    ? client.from("profiles").select("is_presale_user").eq("id", userId).maybeSingle()
+    : null
+  // Read the booking window and presale flag together instead of chaining round trips.
+  const [{ data: period, error }, profileResult] = await Promise.all([periodQuery, profileQuery])
   if (error || !period) throw new Error("Booking period unavailable")
   const start = Date.parse(period.start_time), end = Date.parse(period.end_time), now = Date.now()
   if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) throw new Error("Invalid booking period")
@@ -13,10 +24,11 @@ export async function getBookingAccess(musicalId: string, userId: string | null)
   let isPresaleUser = false
   let presaleLimit: number | null = null, presaleRemaining: number | null = null
   if (isBeforeStart && userId) {
-    const { data: profile, error: profileError } = await client.from("profiles")
-      .select("is_presale_user").eq("id", userId).maybeSingle()
-    if (profileError) throw new Error("Presale permission unavailable")
-    isPresaleUser = profile?.is_presale_user === true
+    if (presaleProfile !== undefined) isPresaleUser = presaleProfile
+    else {
+      if (profileResult?.error) throw new Error("Presale permission unavailable")
+      isPresaleUser = profileResult?.data?.is_presale_user === true
+    }
     if (isPresaleUser) {
       const { data: allowance, error: allowanceError } = await client.rpc("get_account_presale_allowance", {
         p_user_id: userId, p_musical_id: musicalId,

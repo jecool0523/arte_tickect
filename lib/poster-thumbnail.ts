@@ -42,6 +42,15 @@ const castThumbnails: ReadonlyMap<string, string> = new Map([
   ["/toc-toc/mari.jpg", "/toc-toc/thumbs/mari.webp"],
   ["/toc-toc/riley.jpg", "/toc-toc/thumbs/riley.webp"],
   ["/toc-toc/william.jpg", "/toc-toc/thumbs/william.webp"],
+  ["/jekyll-and-hyde/cast/gu-minchan.webp", "/jekyll-and-hyde/cast/thumbs/gu-minchan.webp"],
+  ["/jekyll-and-hyde/cast/park-geunwoo.webp", "/jekyll-and-hyde/cast/thumbs/park-geunwoo.webp"],
+  ["/jekyll-and-hyde/cast/je-siwon.webp", "/jekyll-and-hyde/cast/thumbs/je-siwon.webp"],
+  ["/jekyll-and-hyde/cast/jeong-sehun.webp", "/jekyll-and-hyde/cast/thumbs/jeong-sehun.webp"],
+  ["/jekyll-and-hyde/cast/kim-cheonghwi.webp", "/jekyll-and-hyde/cast/thumbs/kim-cheonghwi.webp"],
+  ["/jekyll-and-hyde/cast/sim-hwi.webp", "/jekyll-and-hyde/cast/thumbs/sim-hwi.webp"],
+  ["/jekyll-and-hyde/cast/kim-hyunwoo.webp", "/jekyll-and-hyde/cast/thumbs/kim-hyunwoo.webp"],
+  ["/jekyll-and-hyde/cast/kim-woochan.webp", "/jekyll-and-hyde/cast/thumbs/kim-woochan.webp"],
+  ["/jekyll-and-hyde/cast/gwak-seunghyun.webp", "/jekyll-and-hyde/cast/thumbs/gwak-seunghyun.webp"],
 ])
 
 export function getPosterThumbnail(source: string) {

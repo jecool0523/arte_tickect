@@ -3,10 +3,15 @@ import { notFound } from "next/navigation"
 import SeatViewExplorer from "@/components/seat-view-explorer"
 import SitePageShell from "@/components/site-page-shell"
 import { getSeatView } from "@/lib/seat-view"
-import { getLiveMusical } from "@/lib/server/performances"
+import { getLiveMusical, getPublishedMusicals } from "@/lib/server/performances"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 export const metadata: Metadata = { title: "좌석 시야", robots: { index: false, follow: true } }
+
+// Public seat-view pages are static ISR; admin saves revalidate this path.
+export async function generateStaticParams() {
+  return (await getPublishedMusicals()).filter(({ id, venue }) => getSeatView(id, venue)).map(({ id }) => ({ musicalId: id }))
+}
 
 export default async function SeatViewPage({ params }: { params: Promise<{ musicalId: string }> }) {
   const { musicalId } = await params

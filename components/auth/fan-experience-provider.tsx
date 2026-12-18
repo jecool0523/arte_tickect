@@ -24,13 +24,35 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
     let knownLevel: string | null = null
     let loadedKnownLevel = false
     const levelStorageKey = `arte-fan-level:${userId}`
+    const visitStorageKey = `arte-fan-visit:${userId}`
+    const experienceStorageKey = `arte-fan-cache:${userId}`
     const readKnownLevel = () => {
       try { return window.localStorage.getItem(levelStorageKey) } catch { return null }
     }
     const rememberLevel = (level: string) => {
       try { window.localStorage.setItem(levelStorageKey, level) } catch { /* storage unavailable */ }
     }
+    const readStorage = (key: string) => {
+      try { return window.localStorage.getItem(key) } catch { return null }
+    }
+    const writeStorage = (key: string, value: string) => {
+      try { window.localStorage.setItem(key, value) } catch { /* storage unavailable */ }
+    }
     setLevelUp(null)
+    // A same-day reload already recorded today's visit; reuse the cached snapshot
+    // instead of sending another fan-visit request on every page load.
+    let seededFromCache = false
+    const mountDay = koreaVisitDate()
+    if (readStorage(visitStorageKey) === mountDay) {
+      try {
+        const cached = JSON.parse(readStorage(experienceStorageKey) ?? "null") as FanExperience | null
+        if (cached && cached.visitedToday && cached.visitDate === mountDay && typeof cached.level === "string" && typeof cached.totalXp === "number") {
+          recordedDay = mountDay
+          seededFromCache = true
+          setState({ userId, experience: cached, unavailable: false })
+        }
+      } catch { /* ignore corrupt cache */ }
+    }
     const refresh = async (force = false) => {
       const today = koreaVisitDate()
       const shouldRecordVisit = recordedDay !== today
@@ -59,6 +81,10 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
             rememberLevel(experience.level)
           }
           recordedDay = experience.visitedToday ? experience.visitDate : ""
+          if (recordedDay) {
+            writeStorage(visitStorageKey, recordedDay)
+            writeStorage(experienceStorageKey, JSON.stringify(experience))
+          }
           retryNeeded = false
           setState({ userId, experience, unavailable: false })
         }
@@ -77,7 +103,7 @@ export function FanExperienceProvider({ children }: { children: ReactNode }) {
     }
     const refreshVisibleActivity = () => { void refresh(true) }
     const restorePage = (event: PageTransitionEvent) => { if (event.persisted) void refresh(true) }
-    void refresh(true)
+    if (!seededFromCache) void refresh(true)
     document.addEventListener("visibilitychange", refreshVisibleActivity)
     window.addEventListener("arte-fan-activity-changed", refreshVisibleActivity)
     window.addEventListener("online", refreshVisibleActivity)

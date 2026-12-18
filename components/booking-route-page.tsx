@@ -12,6 +12,7 @@ import { useBookingDrafts } from "@/components/booking-draft-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
+import type { BookingAccess } from "@/lib/booking-access"
 import type { BookingAttendee } from "@/lib/booking-draft"
 import type { MusicalInfo } from "@/types/musical"
 
@@ -42,24 +43,63 @@ function formatKoreaDateTime(value?: string) {
   }).format(date)
 }
 
-export default function BookingRoutePage({ musical, turnstileSiteKey }: { musical: MusicalInfo; turnstileSiteKey?: string }) {
+function bookingPeriodLabel(startTime?: string, endTime?: string) {
+  const startLabel = formatKoreaDateTime(startTime)
+  const endLabel = formatKoreaDateTime(endTime)
+  return startLabel && endLabel ? `${startLabel} ~ ${endLabel}` : ""
+}
+
+function allowanceFrom(limit?: number | null, remaining?: number | null) {
+  return typeof limit === "number" && typeof remaining === "number" ? { limit, remaining } : null
+}
+
+function initialViewState(access?: BookingAccess) {
+  if (!access) {
+    return {
+      status: "checking" as BookingStatus,
+      blockMessage: "현재는 일반 예매 기간이 아닙니다.",
+      needsLogin: false,
+      isPresale: false,
+      allowance: null as { limit: number; remaining: number } | null,
+      bookingPeriod: "",
+    }
+  }
+  return {
+    status: (access.isOpen ? "open" : "closed") as BookingStatus,
+    blockMessage: access.isOpen ? "현재는 일반 예매 기간이 아닙니다." : (access.message || "현재는 일반 예매 기간이 아닙니다."),
+    needsLogin: access.isBeforeStart === true && access.authenticated !== true,
+    isPresale: access.presale === true,
+    allowance: allowanceFrom(access.presaleLimit, access.presaleRemaining),
+    bookingPeriod: bookingPeriodLabel(access.startTime, access.endTime),
+  }
+}
+
+export default function BookingRoutePage({ musical, turnstileSiteKey, initialAccess }: { musical: MusicalInfo; turnstileSiteKey?: string; initialAccess?: BookingAccess }) {
   const router = useRouter()
   const { toast } = useToast()
   const { hydrated, getDraft, updateDraft, clearDraft, setCompletion } = useBookingDrafts()
   const draft = getDraft(musical.id)
-  const [status, setStatus] = useState<BookingStatus>("checking")
-  const [blockMessage, setBlockMessage] = useState("현재는 일반 예매 기간이 아닙니다.")
+  const initial = initialViewState(initialAccess)
+  const [status, setStatus] = useState<BookingStatus>(initial.status)
+  const [blockMessage, setBlockMessage] = useState(initial.blockMessage)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [needsLogin, setNeedsLogin] = useState(false)
-  const [isPresale, setIsPresale] = useState(false)
-  const [allowance, setAllowance] = useState<{ limit: number; remaining: number } | null>(null)
-  const [bookingPeriod, setBookingPeriod] = useState("")
+  const [needsLogin, setNeedsLogin] = useState(initial.needsLogin)
+  const [isPresale, setIsPresale] = useState(initial.isPresale)
+  const [allowance, setAllowance] = useState<{ limit: number; remaining: number } | null>(initial.allowance)
+  const [bookingPeriod, setBookingPeriod] = useState(initial.bookingPeriod)
   const [turnstileToken, setTurnstileToken] = useState("")
   const [turnstileAttempt, setTurnstileAttempt] = useState(0)
 
   useEffect(() => {
     if (!hydrated) return
     let cancelled = false
+
+    // The server already resolved the booking window for this render; reuse it
+    // instead of blocking the form behind a second client round trip.
+    if (initialAccess) {
+      updateDraft(musical.id, { accessGranted: initialAccess.isOpen === true })
+      return
+    }
 
     const checkBookingPeriod = async () => {
       setStatus("checking")
@@ -77,11 +117,8 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
 
         setNeedsLogin(data.isBeforeStart === true && data.authenticated !== true)
         setIsPresale(data.presale === true)
-        const startLabel = formatKoreaDateTime(data.startTime)
-        const endLabel = formatKoreaDateTime(data.endTime)
-        setBookingPeriod(startLabel && endLabel ? `${startLabel} ~ ${endLabel}` : "")
-        setAllowance(typeof data.presaleLimit === "number" && typeof data.presaleRemaining === "number"
-          ? { limit: data.presaleLimit, remaining: data.presaleRemaining } : null)
+        setBookingPeriod(bookingPeriodLabel(data.startTime, data.endTime))
+        setAllowance(allowanceFrom(data.presaleLimit, data.presaleRemaining))
         if (data.isOpen) {
           updateDraft(musical.id, { accessGranted: true })
           setStatus("open")
@@ -104,7 +141,7 @@ export default function BookingRoutePage({ musical, turnstileSiteKey }: { musica
     return () => {
       cancelled = true
     }
-  }, [hydrated, musical.id, updateDraft])
+  }, [hydrated, initialAccess, musical.id, updateDraft])
 
   const handleInputChange = useCallback(
     (field: string, value: string | number | boolean) => updateDraft(musical.id, { [field]: value }),

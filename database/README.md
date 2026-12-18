@@ -92,6 +92,10 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 
 - `20261216144336 / redeem_invite_code_existing_accounts` ([검토 SQL](changes/redeem-invite-code-existing-accounts.sql)): `redeem_arte_referral`이 선예매 추천 링크를 이미 가입한 기존 계정에서도 초대 코드로 등록해 `is_presale_user=true`만 부여할 수 있게 확장했습니다. 부원 가입 링크는 새 계정 전용으로 유지하고, 이미 선예매 권한이 있는 계정은 링크를 소모하지 않습니다.
 
+- `20261218004624 / jekyll_and_hyde_cast_photos` ([검토 SQL](changes/jekyll-and-hyde-cast-photos.sql)): 지킬 앤 하이드 캐스트 9명(구민찬 지킬, 박근우 루산, 제시원 글로솝 장군, 정세훈 핀, 김청휘 아치발드 경, 심휘 비콘스필드 부인, 김현우 새비지 경, 김우찬 폴, 곽승현 로우저)의 `cast_members` 항목에 프로필 사진 `image` 경로를 추가했습니다. 사진 원본은 `public/jekyll-and-hyde/cast/<배우>.webp`, 160px 아바타는 `public/jekyll-and-hyde/cast/thumbs/<배우>.webp`이며 `lib/poster-thumbnail.ts`가 매핑합니다. 기존 항목·순서·소개는 유지합니다.
+
+- `20261218010123 / jekyll_and_hyde_storyteller_intro_placeholder` ([검토 SQL](changes/jekyll-and-hyde-storyteller-intro-placeholder.sql)): 조경윤 배우의 `???` 배역 소개를 `???`로 바꿨습니다. 기존 16명 순서와 다른 항목·사진 경로는 유지합니다.
+
 ## 적용 원칙
 
 스냅샷이나 `scripts/*.sql` 전체를 실행하지 않습니다. 과거 스크립트에는 초기화·예약 변경·선예매 코드 발급용 일회성 작업도 있습니다. `changes/*.sql`은 이미 적용된 SQL의 검토 소스이지 재실행용 설치 스크립트가 아닙니다.
