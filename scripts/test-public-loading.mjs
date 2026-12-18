@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { test } from "node:test"
 
@@ -51,17 +51,14 @@ test("catalog thumbnails and detail/cast assets are lightweight webp files", () 
     assert.equal(image.toString("ascii", 8, 12), "WEBP")
     assert.ok(image.length < readFileSync(`public${path}`).length / 10, `${path} thumbnail is small`)
   }
-  const jekyllCastSql = readFileSync("database/changes/jekyll-and-hyde-cast-photos.sql", "utf8")
-  const jekyllCastImages = [...new Set([...jekyllCastSql.matchAll(/\/jekyll-and-hyde\/cast\/[a-z0-9-]+\.webp/g)].map((match) => match[0]))]
-  assert.equal(jekyllCastImages.length, 9)
-  for (const path of jekyllCastImages) {
-    const thumb = getCastThumbnail(path)
-    assert.notEqual(thumb, path)
-    const image = readFileSync(`public${thumb}`)
-    assert.equal(image.toString("ascii", 8, 12), "WEBP")
-    assert.ok(image.length < 20_000, `${path} jekyll thumbnail is small`)
-    assert.ok(image.length < readFileSync(`public${path}`).length / 5, `${path} jekyll thumbnail is smaller than original`)
-  }
+  const removeJekyllCast = readFileSync("database/changes/jekyll-and-hyde-remove-cast-photos.sql", "utf8")
+  assert.match(removeJekyllCast, /member - 'image'/)
+  assert.equal(existsSync("public/jekyll-and-hyde/cast"), false, "Jekyll cast photo assets are removed")
+  assert.equal(
+    getCastThumbnail("/jekyll-and-hyde/cast/gu-minchan.webp"),
+    "/jekyll-and-hyde/cast/gu-minchan.webp",
+    "removed Jekyll cast paths no longer map to thumbnails",
+  )
   const custom = "https://example.test/latest-poster.png"
   assert.equal(getPosterThumbnail(custom), custom)
   assert.equal(getPosterHero(custom), custom)

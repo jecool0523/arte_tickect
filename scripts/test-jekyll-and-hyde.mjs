@@ -31,13 +31,12 @@ test("show detail has the supplied venue, full poster and booking CTA", async ()
     assert.equal(asset.status, 200)
     assert.match(asset.headers.get("content-type"), /^image\/(png|webp)$/)
   }
-  const castThumbs = [...new Set([...html.matchAll(/\/jekyll-and-hyde\/cast\/thumbs\/[a-z0-9-]+\.webp/g)].map((match) => match[0]))]
-  assert.equal(castThumbs.length, 9)
-  for (const path of castThumbs) {
-    const asset = await get(path)
-    assert.equal(asset.status, 200, path)
-    assert.match(asset.headers.get("content-type"), /^image\/webp$/)
+  assert.ok(!html.includes("/jekyll-and-hyde/cast/"), "taken-down cast profile photos are not referenced")
+  for (const actor of ["구민찬", "박근우", "제시원", "정세훈", "김청휘", "심휘", "김현우", "김우찬", "곽승현"]) {
+    assert.ok(html.includes(actor), `cast member ${actor} remains listed without a photo`)
   }
+  const removedPhoto = await get("/jekyll-and-hyde/cast/thumbs/gu-minchan.webp")
+  assert.equal(removedPhoto.status, 404, "removed cast profile photo asset is gone")
 })
 
 test("booking period and seat inventory are available without booking a seat", async () => {

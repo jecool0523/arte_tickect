@@ -49,7 +49,7 @@ Next 빌드와 타입 검사를 동시에 실행하지 않습니다. 회귀 스�
 ## 캐스트 사진
 
 - `data/musicals.ts`의 캐스트는 `image` 경로를 직접 가지고, DB 전용 공연(지킬 앤 하이드)은 `performance_settings.cast_members` 항목의 `image`를 `applyPerformanceSettings`가 읽습니다. 사진 파일은 `public/<공연>/cast/...`에 두고 160px 아바타를 `lib/poster-thumbnail.ts`의 `castThumbnails`에 매핑합니다. 새 사진을 추가할 때는 `image`에 원본 경로를 넣고 반드시 썸네일 매핑도 함께 추가하며, DB만 바꾸고 앱을 배포하지 않으면 기존 배포본은 `image`를 무시합니다.
-- 지킬 앤 하이드 9명 사진: `public/jekyll-and-hyde/cast/<배우>.webp`(900px 이하)와 `cast/thumbs/<배우>.webp`(160×160). 사진이 없는 캐스트는 기존처럼 기본 아이콘으로 표시됩니다.
+- 지킬 앤 하이드 캐스트 프로필 사진은 2026-12-18 요청으로 사이트에서 내렸습니다. `performance_settings.cast_members`의 `image` 키를 제거했고 `public/jekyll-and-hyde/cast/`(원본·thumbs), `castThumbnails` 매핑, 사진 서빙 테스트를 삭제했습니다. 배우·배역·소개·16명 순서는 유지하며 사진 없는 캐스트는 기본 아이콘으로 표시됩니다. `scripts/test-jekyll-and-hyde.mjs`는 상세 HTML에 `/jekyll-and-hyde/cast/`가 없고 삭제된 사진 URL이 404인지 검사합니다.
 
 ## 버튼 이동 피드백
 

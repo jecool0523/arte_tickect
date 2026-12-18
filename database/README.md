@@ -95,6 +95,7 @@ Auth 설정: Google·카카오 OAuth만 사용합니다. 카카오는 이메일 
 - `20261218004624 / jekyll_and_hyde_cast_photos` ([검토 SQL](changes/jekyll-and-hyde-cast-photos.sql)): 지킬 앤 하이드 캐스트 9명(구민찬 지킬, 박근우 루산, 제시원 글로솝 장군, 정세훈 핀, 김청휘 아치발드 경, 심휘 비콘스필드 부인, 김현우 새비지 경, 김우찬 폴, 곽승현 로우저)의 `cast_members` 항목에 프로필 사진 `image` 경로를 추가했습니다. 사진 원본은 `public/jekyll-and-hyde/cast/<배우>.webp`, 160px 아바타는 `public/jekyll-and-hyde/cast/thumbs/<배우>.webp`이며 `lib/poster-thumbnail.ts`가 매핑합니다. 기존 항목·순서·소개는 유지합니다.
 
 - `20261218010123 / jekyll_and_hyde_storyteller_intro_placeholder` ([검토 SQL](changes/jekyll-and-hyde-storyteller-intro-placeholder.sql)): 조경윤 배우의 `???` 배역 소개를 `???`로 바꿨습니다. 기존 16명 순서와 다른 항목·사진 경로는 유지합니다.
+- `20261218050732 / jekyll_and_hyde_remove_cast_photos` ([검토 SQL](changes/jekyll-and-hyde-remove-cast-photos.sql)): 지킬 앤 하이드 `cast_members` 16명에서 프로필 사진 `image` 키를 제거했습니다(제거 전 9명 보유 → 제거 후 0명). 배우·배역·소개·순서는 유지하며 제거 후 16명 모두 `image` 키가 없음을 마이그레이션에서 확인합니다. 사진 파일(`public/jekyll-and-hyde/cast/`)과 `lib/poster-thumbnail.ts` 매핑은 앱 배포에서 함께 제거합니다.
 
 ## 적용 원칙
 
