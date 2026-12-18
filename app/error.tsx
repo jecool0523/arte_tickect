@@ -40,6 +40,7 @@ export default function Error({
         </CardContent>
         <CardFooter className="flex gap-2">
           <Button 
+            data-nav-trigger=""
             onClick={() => window.location.href = '/'} 
             variant="outline" 
             className="flex-1"

@@ -46,7 +46,7 @@ export default async function ProfilePage() {
   ])
   const membershipState = !membershipResult.error && membershipResult.data ? membershipResult.data : undefined
   const sponsorshipState = !sponsorshipResult.error && sponsorshipResult.data ? sponsorshipResult.data : undefined
-  const adminEntry = isAdmin ? <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href="/admin" prefetch={false}>관리자 · 공연 관리</Link></Button> : null
+  const adminEntry = isAdmin ? <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href="/admin" prefetch={false} data-nav-trigger="">관리자 · 공연 관리</Link></Button> : null
   const inviteCard = !isAdmin && !profile?.is_presale_user ? <InviteCodeCard /> : null
   const sponsorCard = sponsorshipState && (sponsorshipState.sponsor || sponsorshipState.pendingCount > 0) ? (
     <Card className="border-amber-200 bg-gradient-to-br from-amber-50 to-white shadow-sm">
@@ -163,7 +163,7 @@ export default async function ProfilePage() {
         <CardContent>
           {(!syncResult.success || unavailable) && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">예약 동기화 또는 조회가 지연되고 있어요. 잠시 후 새로고침해주세요.</p>}
           <p className="text-sm leading-6 text-gray-500">예약 내역에서 공연별 티켓과 좌석을 확인할 수 있어요.</p>
-          <Button asChild className="mt-4 h-11 w-full rounded-lg bg-purple-600 text-white hover:bg-purple-700"><Link href="/profile/bookings" prefetch={false}>내 예약 내역 보기</Link></Button>
+          <Button asChild className="mt-4 h-11 w-full rounded-lg bg-purple-600 text-white hover:bg-purple-700"><Link href="/profile/bookings" prefetch={false} data-nav-trigger="">내 예약 내역 보기</Link></Button>
         </CardContent>
       </Card>
 

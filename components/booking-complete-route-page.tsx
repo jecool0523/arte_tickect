@@ -43,6 +43,7 @@ export default function BookingCompleteRoutePage({ musical }: { musical: Musical
           </div>
           <div className="flex gap-2">
             <Button
+              data-nav-trigger=""
               variant="outline"
               className="flex-1"
               onClick={() => {
@@ -53,6 +54,7 @@ export default function BookingCompleteRoutePage({ musical }: { musical: Musical
               처음으로
             </Button>
             <Button
+              data-nav-trigger=""
               className="flex-1 bg-purple-600 text-white"
               onClick={() => {
                 updateDraft(musical.id, {

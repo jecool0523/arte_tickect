@@ -26,7 +26,7 @@ export default async function ReservationHistoryPage() {
   if (!isProfileComplete(profile)) return (
     <AccountPageShell title="예약 내역"><Card className="border-gray-200 bg-white shadow-sm"><CardContent className="space-y-4 p-6">
       <p className="text-gray-700">이전 예약을 연결하려면 내 정보를 먼저 입력해주세요.</p>
-      <Button asChild className="bg-purple-600 text-white hover:bg-purple-700"><Link href="/profile/setup?next=%2Fprofile%2Fbookings" prefetch={false}>내 정보 입력하기</Link></Button>
+      <Button asChild className="bg-purple-600 text-white hover:bg-purple-700"><Link href="/profile/setup?next=%2Fprofile%2Fbookings" prefetch={false} data-nav-trigger="">내 정보 입력하기</Link></Button>
     </CardContent></Card></AccountPageShell>
   )
   const [sync, initial] = await Promise.all([
@@ -46,7 +46,7 @@ export default async function ReservationHistoryPage() {
           {reservations.length === 0 ? <div className="rounded-lg bg-gray-50 px-4 py-8 text-center">
             <Ticket className="mx-auto h-8 w-8 text-gray-400" aria-hidden="true" />
             <p className="mt-3 font-semibold text-gray-900">예약 내역이 없어요</p>
-            <Button asChild className="mt-4 bg-purple-600 text-white hover:bg-purple-700"><Link href="/performances">공연 둘러보기</Link></Button>
+            <Button asChild className="mt-4 bg-purple-600 text-white hover:bg-purple-700"><Link href="/performances" data-nav-trigger="">공연 둘러보기</Link></Button>
           </div> : <ul className="space-y-3">{reservations.map((reservation) => (
             <li key={`${reservation.sourceId}-${reservation.id}`} className="rounded-lg border border-gray-200 p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">

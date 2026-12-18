@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { ArrowUpRight, Check, Copy, Heart, Loader2, Ticket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import MobileSheet from "@/components/ui/mobile-sheet"
 import { SPONSOR_TRANSFER, sponsorTossTransferLink } from "@/lib/sponsorship"
 
 const presets = [
@@ -17,7 +18,6 @@ const presets = [
 const optionClass = "min-h-11 rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:opacity-60"
 
 export default function SponsorshipDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const [stage, setStage] = useState<"form" | "transfer">("form")
   const [amount, setAmount] = useState("10000")
   const [customAmount, setCustomAmount] = useState("")
@@ -29,14 +29,8 @@ export default function SponsorshipDialog({ open, onClose }: { open: boolean; on
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      setStage("form"); setError(""); setNeedsLogin(false); setCopied(false)
-      dialog.showModal()
-    } else if (!open && dialog.open) {
-      dialog.close()
-    }
+    if (!open) return
+    setStage("form"); setError(""); setNeedsLogin(false); setCopied(false)
   }, [open])
 
   const amountValue = amount === "custom" ? Number(customAmount.replace(/[^0-9]/g, "")) : Number(amount)
@@ -82,24 +76,16 @@ export default function SponsorshipDialog({ open, onClose }: { open: boolean; on
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close() }}
-      aria-labelledby="sponsorship-dialog-title"
-      className="m-auto max-h-[88dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-2xl backdrop:bg-black/60 sm:p-6"
+    <MobileSheet
+      open={open}
+      onOpenChange={(nextOpen) => { if (!nextOpen) onClose() }}
+      eyebrow={<p className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-300"><Heart aria-hidden="true" className="size-3.5 fill-current" />DIMI-ARTE</p>}
+      title="아르떼 공연 후원"
+      handleOnly
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold text-purple-700"><Heart aria-hidden="true" className="size-3.5 fill-current" />DIMI-ARTE</p>
-          <h2 id="sponsorship-dialog-title" className="text-xl font-bold">아르떼 공연 후원</h2>
-        </div>
-        <Button type="button" size="sm" variant="outline" onClick={() => dialogRef.current?.close()} className="h-10 shrink-0">닫기</Button>
-      </div>
-
       {stage === "form" ? (
         <>
-          <p className="text-sm leading-6 text-gray-600">아르떼의 공연 제작과 운영을 함께 응원해주세요. 후원금은 아래 계좌로 보내면 돼요.</p>
+          <p className="break-keep text-pretty text-sm leading-6 text-gray-600">아르떼의 공연 제작과 운영을 함께 응원해주세요. 후원금은 아래 계좌로 보내면 돼요.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-purple-50 p-3 dark:bg-purple-950/30">
               <p className="flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-200"><Ticket aria-hidden="true" className="size-3.5" />공연 선예매 권한</p>
@@ -110,7 +96,7 @@ export default function SponsorshipDialog({ open, onClose }: { open: boolean; on
               <p className="mt-1 text-[11px] leading-4 text-amber-700/80 dark:text-amber-200/80">후원 금액만큼 프로필에 크레딧이 쌓여요.</p>
             </div>
           </div>
-          <p className="mt-2 text-xs leading-5 text-gray-500">운영진이 입금을 확인하면 공연 선예매 권한과 후원자 크레딧이 지급돼요.</p>
+          <p className="mt-2 break-keep text-pretty text-xs leading-5 text-gray-500">운영진이 입금을 확인하면 공연 선예매 권한과 후원자 크레딧이 지급돼요.</p>
 
           <form onSubmit={submit} className="mt-4 space-y-4">
             <fieldset disabled={busy} className="space-y-4">
@@ -165,7 +151,7 @@ export default function SponsorshipDialog({ open, onClose }: { open: boolean; on
               </div>
             </fieldset>
             {error && (
-              <div role="alert" className="space-y-2 rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">
+              <div role="alert" className="arte-error-shake space-y-2 rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">
                 <p>{error}</p>
                 {needsLogin && <Link href="/login?next=/" className="inline-block font-semibold underline underline-offset-4">로그인하러 가기</Link>}
               </div>
@@ -200,10 +186,10 @@ export default function SponsorshipDialog({ open, onClose }: { open: boolean; on
           </div>
           <p className="text-xs leading-5 text-gray-500">휴대폰에서는 토스 앱이 열리며 금액이 자동 입력돼요. PC에서는 계좌번호를 복사해 송금해주세요.</p>
           <p className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">입금이 확인되면 공연 선예매 권한과 후원자 크레딧 {transferAmount.toLocaleString("ko-KR")}이 지급돼요.</p>
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">{error}</p>}
+          {error && <p role="alert" className="arte-error-shake rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">{error}</p>}
           <Button type="button" variant="outline" className="h-11 w-full" onClick={() => { setStage("form"); setError("") }}>다른 금액으로 다시 신청</Button>
         </div>
       )}
-    </dialog>
+    </MobileSheet>
   )
 }

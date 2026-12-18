@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import SeatSelectionWindow from "@/components/seat-selection-window"
 import { summarizeSeatGrades } from "@/lib/seat-map"
 import { useBookingDrafts } from "@/components/booking-draft-provider"
+import { clearNavigationFeedback } from "@/lib/navigation-feedback"
 import { useToast } from "@/hooks/use-toast"
 import { createEmptyUnavailableSeats, type SeatStatistics, type UnavailableSeats } from "@/lib/musical-config"
 import type { BookingAccess } from "@/lib/booking-access"
@@ -149,10 +150,12 @@ export default function SeatSelectionRoutePage({
   const handleConfirm = () => {
     if (draft.selectedSeats.length > maxSelectableSeats) {
       toast({ title: "선택 제한", description: `현재 ${maxSelectableSeats}석까지 가능합니다. 선택 수량을 줄여주세요.`, variant: "destructive" })
+      clearNavigationFeedback()
       return
     }
     if (!draft.selectedSeats.length) {
       toast({ title: "좌석 미선택", description: "좌석을 선택해주세요.", variant: "destructive" })
+      clearNavigationFeedback()
       return
     }
     toast({ title: "좌석 선택 완료", description: `${draft.selectedSeats.length}개의 좌석을 선택했습니다.` })

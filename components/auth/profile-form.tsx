@@ -76,7 +76,7 @@ export default function ProfileForm(props: ProfileFormProps) {
           <p className="text-sm leading-5 text-gray-500">예매 관련 연락을 받을 번호를 입력해주세요. 다른 이용자에게 공개되지 않아요.</p>
         </div>
       </fieldset>
-      <p role="status" aria-live="polite" className="text-sm text-red-600">{error}</p>
+      <p role="status" aria-live="polite" className={`text-sm text-red-600 ${error ? "arte-error-shake" : ""}`}>{error}</p>
       <Button type="submit" disabled={pending} className="h-11 w-full rounded-lg bg-purple-600 font-semibold text-white shadow-sm hover:bg-purple-700">
         {pending ? "예약 확인 및 저장 중…" : props.nextPath ? "저장하고 시작하기" : "저장하고 이전 예약 동기화"}
       </Button>

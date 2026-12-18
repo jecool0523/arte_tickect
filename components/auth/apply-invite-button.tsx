@@ -42,7 +42,7 @@ export default function ApplyInviteButton({ token, label = "이 계정에 초대
         {pending ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : <TicketCheck aria-hidden="true" className="mr-2 h-4 w-4" />}
         {pending ? "등록 중…" : label}
       </Button>
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="arte-error-shake rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     </div>
   )
 }

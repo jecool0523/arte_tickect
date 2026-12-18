@@ -38,7 +38,7 @@ export default function OAuthLoginButton({ next = "/profile", referralToken }: {
         <LogIn aria-hidden="true" className="mr-2 h-5 w-5" />
         {pending ? "Google로 이동 중..." : "Google로 계속하기"}
       </Button>
-      {errorMessage && <p role="alert" className="text-sm text-red-600">{errorMessage}</p>}
+      {errorMessage && <p role="alert" className="arte-error-shake text-sm text-red-600">{errorMessage}</p>}
     </div>
   )
 }

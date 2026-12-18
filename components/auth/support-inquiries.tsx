@@ -81,8 +81,8 @@ export default function SupportInquiries({ admin = false, compact = false }: { a
           <Button type="submit" disabled={!!busy || !content.trim()} className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700">{busy === "new" ? "보내는 중…" : "문의 보내기"}</Button>
         </form>}
         {notice && <p role="status" className="rounded-lg bg-purple-50 p-3 text-sm leading-6 text-purple-700">{notice}</p>}
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">{error}</p>}
-        {compact ? <Button asChild variant="outline" className="h-11 w-full"><Link href="/profile/inquiries" prefetch={false}>내 문의 내역 · 답변 확인</Link></Button> : <>
+        {error && <p role="alert" className="arte-error-shake rounded-lg bg-red-50 p-3 text-sm leading-6 text-red-700">{error}</p>}
+        {compact ? <Button asChild variant="outline" className="h-11 w-full"><Link href="/profile/inquiries" prefetch={false} data-nav-trigger="">내 문의 내역 · 답변 확인</Link></Button> : <>
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-semibold text-gray-900">{admin ? "문의 목록" : "내 문의 내역"} {total}건</h2><Button variant="outline" disabled={loading || !!busy} onClick={() => void refresh(offset)}>새로고침</Button></div>
           {loading ? <p role="status" className="text-sm text-gray-500">문의 내역을 불러오는 중…</p> : !error && items.length === 0 ? <p className="text-sm text-gray-500">{admin ? "접수된 문의가 없습니다." : "아직 보낸 문의가 없습니다."}</p> : items.map(item => (
             <article key={item.id} className="space-y-3 rounded-lg border border-gray-200 p-4">

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { Award, CalendarCheck, ChevronDown, MessageSquare, Ticket } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useFanExperience } from "@/components/auth/fan-experience-provider"
@@ -8,6 +9,7 @@ import { FAN_LEVELS, FAN_POINTS, type FanExperience } from "@/lib/fan-experience
 export default function FanExperienceCard({ initialExperience }: { initialExperience?: FanExperience | null }) {
   const { experience: liveExperience, unavailable } = useFanExperience()
   const experience = liveExperience ?? initialExperience ?? null
+  const [guideOpen, setGuideOpen] = useState(false)
   return <Card className="overflow-hidden border-purple-200 bg-white shadow-sm">
     <CardHeader className="bg-purple-50 pb-4">
       <CardTitle className="flex items-center gap-2 text-lg"><Award className="h-5 w-5 text-purple-600" aria-hidden="true" />팬 경험치</CardTitle>
@@ -33,15 +35,28 @@ export default function FanExperienceCard({ initialExperience }: { initialExperi
         </div>
         <p className="mt-3 text-sm text-gray-500">{experience.visitedToday ? "오늘 방문 +10 XP 적립 완료" : "로그인하고 방문하면 하루 10 XP"}</p>
       </>}
-      <details className="arte-details mt-5 border-t border-gray-200 pt-4 text-sm">
-        <summary className="flex cursor-pointer items-center justify-between gap-2 font-medium text-gray-700 [&::-webkit-details-marker]:hidden">
+      <div className="arte-acc mt-5 border-t border-gray-200 pt-4 text-sm" data-open={guideOpen}>
+        <button
+          type="button"
+          aria-expanded={guideOpen}
+          onClick={() => setGuideOpen((open) => !open)}
+          className="flex w-full cursor-pointer items-center justify-between gap-2 text-left font-medium text-gray-700"
+        >
           경험치·등급 기준
-          <ChevronDown className="arte-details-chevron h-4 w-4 shrink-0" aria-hidden="true" />
-        </summary>
-        <p className="mt-3 leading-6 text-gray-600">예약 완료 1건 {FAN_POINTS.booking} XP · 로그인 리뷰 1개 {FAN_POINTS.review} XP · 로그인 방문 하루 {FAN_POINTS.visit} XP</p>
-        <p className="mt-2 leading-6 text-gray-500">방문은 한국 시간 기준 하루 한 번 적립해요. 계정에 연결된 기존 예약도 포함되며, 취소·삭제된 예약과 삭제한 리뷰는 제외돼요. 로그인 전에 작성한 리뷰는 포함되지 않아요.</p>
-        <ul className="mt-3 space-y-1 text-gray-600">{FAN_LEVELS.map((level) => <li key={level.name}>{level.name} · {level.minXp.toLocaleString("ko-KR")} XP 이상</li>)}</ul>
-      </details>
+          <span className="arte-acc-chevron">
+            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </span>
+        </button>
+        <div className="arte-acc-panel">
+          <div className="arte-acc-panel-inner">
+            <div className="pt-3">
+              <p className="leading-6 text-gray-600">예약 완료 1건 {FAN_POINTS.booking} XP · 로그인 리뷰 1개 {FAN_POINTS.review} XP · 로그인 방문 하루 {FAN_POINTS.visit} XP</p>
+              <p className="mt-2 leading-6 text-gray-500">방문은 한국 시간 기준 하루 한 번 적립해요. 계정에 연결된 기존 예약도 포함되며, 취소·삭제된 예약과 삭제한 리뷰는 제외돼요. 로그인 전에 작성한 리뷰는 포함되지 않아요.</p>
+              <ul className="mt-3 space-y-1 text-gray-600">{FAN_LEVELS.map((level) => <li key={level.name}>{level.name} · {level.minXp.toLocaleString("ko-KR")} XP 이상</li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </CardContent>
   </Card>
 }

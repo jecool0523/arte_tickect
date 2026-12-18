@@ -159,7 +159,7 @@ export default function BookingForm({
                     )}
                   </div>
                 </div>
-                <Button onClick={onNavigateToSeatSelection} size="sm" className="bg-purple-600 font-semibold text-white hover:bg-purple-700">
+                <Button data-nav-trigger="" onClick={onNavigateToSeatSelection} size="sm" className="bg-purple-600 font-semibold text-white hover:bg-purple-700">
                   {selectedSeats.length > 0 ? "좌석 변경" : "좌석 선택"}
                   <ArrowRight className="ml-1 h-4 w-4" />
                 </Button>

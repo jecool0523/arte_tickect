@@ -318,10 +318,10 @@ export default function SeatSelectionWindow({
 
         <div className="space-y-3 p-3">
           <div className="flex gap-2">
-            <Button onClick={onBack} variant="outline" className="flex-1 border-gray-300 bg-transparent py-5 text-sm font-semibold text-gray-700">
+            <Button data-nav-trigger="" onClick={onBack} variant="outline" className="flex-1 border-gray-300 bg-transparent py-5 text-sm font-semibold text-gray-700">
               이전
             </Button>
-            <Button onClick={onConfirm} disabled={connectionStatus !== "connected" || selectedSeats.length === 0} className="flex-1 bg-purple-600 py-5 text-sm font-semibold text-white hover:bg-purple-700">
+            <Button data-nav-trigger="" onClick={onConfirm} disabled={connectionStatus !== "connected" || selectedSeats.length === 0} className="flex-1 bg-purple-600 py-5 text-sm font-semibold text-white hover:bg-purple-700">
               <Check className="mr-1.5 h-4 w-4" />
               좌석 선택 완료 ({selectedSeats.length}매)
             </Button>

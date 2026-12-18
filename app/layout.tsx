@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { BookingDraftProvider } from "@/components/booking-draft-provider"
 import { AuthProvider } from "@/components/auth/auth-provider"
 import { FanExperienceProvider } from "@/components/auth/fan-experience-provider"
+import NavigationFeedback from "@/components/navigation-feedback"
 import { getLatestPublishedMusical } from "@/lib/server/performances"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -86,6 +87,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <FanExperienceProvider><BookingDraftProvider>{children}</BookingDraftProvider></FanExperienceProvider>
+          <NavigationFeedback />
           <Toaster />
           <Analytics />
         </AuthProvider>

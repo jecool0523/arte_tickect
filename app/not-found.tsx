@@ -10,7 +10,7 @@ export default function NotFound() {
         <h1 className="mt-4 text-xl font-bold text-gray-900">페이지를 찾을 수 없습니다.</h1>
         <p className="mt-2 text-sm leading-6 text-gray-600">공연 주소가 올바른지 확인하거나 공연 목록에서 다시 선택해주세요.</p>
         <Button asChild className="mt-5 bg-purple-600 text-white hover:bg-purple-700">
-          <Link href="/performances">공연 목록 보기</Link>
+          <Link href="/performances" data-nav-trigger="">공연 목록 보기</Link>
         </Button>
       </div>
     </main>

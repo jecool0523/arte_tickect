@@ -69,8 +69,8 @@ export default function ArteMembershipCard({ initialState, nextPath }: { initial
         </>}
         {state?.status === "rejected" && <p className="text-sm leading-6 text-gray-600">승인 요청이 거절되었습니다. 부원 정보 확인이 필요하면 운영자에게 문의해주세요.</p>}
         {state?.status === "approved" && <p className="text-sm leading-6 text-gray-600">승인 내역이 있지만 현재 관리자 권한이 없습니다. 운영자에게 문의해주세요.</p>}
-        {error && <div role="alert" className="space-y-2"><p className="text-sm text-red-600">{error}</p><Button disabled={pending} variant="outline" onClick={() => void refresh()}>다시 확인하기</Button></div>}
-        {nextPath && <Button disabled={pending} variant="ghost" onClick={() => { router.replace(safeProfileNext(nextPath)); router.refresh() }}>나중에 확인하고 계속하기</Button>}
+        {error && <div role="alert" className="arte-error-shake space-y-2"><p className="text-sm text-red-600">{error}</p><Button disabled={pending} variant="outline" onClick={() => void refresh()}>다시 확인하기</Button></div>}
+        {nextPath && <Button data-nav-trigger="" disabled={pending} variant="ghost" onClick={() => { router.replace(safeProfileNext(nextPath)); router.refresh() }}>나중에 확인하고 계속하기</Button>}
       </CardContent>
     </Card>
   )

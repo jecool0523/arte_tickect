@@ -20,7 +20,7 @@ export default function TicketShareError({ reason }: { reason: "invalid" | "expi
         <h1 className="mt-5 text-xl font-bold text-gray-900">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-gray-600">{description}</p>
         <Button asChild className="mt-6 bg-purple-600 text-white hover:bg-purple-700">
-          <Link href="/">ARTE 홈으로</Link>
+          <Link href="/" data-nav-trigger="">ARTE 홈으로</Link>
         </Button>
       </div>
     </main>

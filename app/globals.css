@@ -398,3 +398,285 @@ body {
     opacity: 0;
   }
 }
+
+/* Navigation buttons: while a route transition is pending, darken slightly and swap the label for a ripple. */
+[data-nav-pending] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+  filter: brightness(0.9);
+  transition: filter 100ms ease-out;
+  cursor: progress;
+}
+
+[data-nav-pending] > * {
+  opacity: 0 !important;
+}
+
+[data-nav-pending]::before,
+[data-nav-pending]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--nav-ripple-width, 72px);
+  height: 0.72em;
+  min-height: 8px;
+  max-height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+[data-nav-pending]::before {
+  background: currentColor;
+  opacity: 0.26;
+}
+
+[data-nav-pending]::after {
+  background: linear-gradient(90deg, transparent 0%, currentColor 50%, transparent 100%) no-repeat;
+  background-size: 60% 100%;
+  opacity: 0.8;
+  animation: arte-nav-ripple 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes arte-nav-ripple {
+  0% {
+    background-position: -150% 0;
+  }
+  100% {
+    background-position: 250% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav-pending]::after {
+    animation: none;
+    background: none;
+  }
+}
+
+/* Motion recipes adapted from transitions.dev (tabs sliding, toast open/close, error shake, accordion, skeleton). */
+:root {
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --shake-dur-a: 80ms;
+  --shake-dur-b: 60ms;
+  --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pulse-dur: 1000ms;
+  --pulse-min: 0.5;
+}
+
+/* Tabs sliding: the active pill tweens between tabs; JS writes the measured offset/width. */
+.arte-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 0.75rem;
+  background: #f3f4f6;
+}
+.arte-tabs-pill {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  width: 0;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  transform: translateX(0);
+  transition: none;
+  will-change: transform, width;
+  z-index: 0;
+  pointer-events: none;
+}
+.arte-tabs.is-ready .arte-tabs-pill {
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+}
+.arte-tab {
+  position: relative;
+  z-index: 1;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+.dark .arte-tabs {
+  background: #1f2937;
+}
+.dark .arte-tabs-pill {
+  background: #374151;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-tabs-pill,
+  .arte-tab {
+    transition: none !important;
+  }
+}
+
+/* Toast open/close: rise with fade, slight scale and cross-blur; slower in than out. */
+.arte-toast {
+  will-change: transform, opacity, filter;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arte-toast[data-state="open"] {
+    animation: arte-toast-open var(--toast-open) var(--toast-ease);
+  }
+  .arte-toast[data-state="closed"] {
+    animation: arte-toast-close var(--toast-close) var(--toast-ease) forwards;
+    pointer-events: none;
+  }
+}
+@keyframes arte-toast-open {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+  }
+}
+@keyframes arte-toast-close {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--toast-distance) * 0.5)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-toast {
+    animation: none !important;
+  }
+}
+
+/* Error state shake: multi-segment keyframe with per-stop easing. */
+.arte-error-shake {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arte-error-shake {
+    animation: arte-error-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear;
+  }
+}
+@keyframes arte-error-shake {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: var(--shake-ease);
+  }
+  28.57% {
+    transform: translateX(var(--shake-distance));
+    animation-timing-function: var(--shake-ease);
+  }
+  57.14% {
+    transform: translateX(calc(var(--shake-distance) * -1));
+    animation-timing-function: var(--shake-ease);
+  }
+  78.57% {
+    transform: translateX(var(--shake-overshoot));
+    animation-timing-function: var(--shake-ease);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-error-shake {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Accordion expand: grid-rows height animation with a vertical chevron flip. */
+.arte-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.arte-acc[data-open="true"] .arte-acc-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.arte-acc-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.arte-acc[data-open="true"] .arte-acc-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+.arte-acc-chevron {
+  display: inline-flex;
+  transform: scaleY(1);
+  transform-origin: center;
+  transition: transform var(--acc-chevron) var(--acc-ease);
+}
+.arte-acc-chevron path {
+  vector-effect: non-scaling-stroke;
+}
+.arte-acc[data-open="true"] .arte-acc-chevron {
+  transform: scaleY(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-acc-panel,
+  .arte-acc-panel-inner,
+  .arte-acc-chevron {
+    transition: none !important;
+  }
+}
+
+/* Skeleton pulse for route loading placeholders. */
+@media (prefers-reduced-motion: no-preference) {
+  .arte-skeleton > * {
+    animation: arte-skeleton-pulse var(--pulse-dur) ease-in-out infinite;
+  }
+}
+@keyframes arte-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-skeleton > * {
+    animation: none !important;
+  }
+}
+
+/* Vaul mobile bottom sheet motion: slightly quicker than the library default, with a reduced-motion guard. */
+.arte-sheet[data-vaul-drawer] {
+  animation-duration: 320ms;
+  transition-duration: 320ms;
+}
+.arte-sheet-overlay[data-vaul-overlay] {
+  animation-duration: 250ms;
+  transition-duration: 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arte-sheet[data-vaul-drawer],
+  .arte-sheet-overlay[data-vaul-overlay] {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

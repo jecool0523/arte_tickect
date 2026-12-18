@@ -265,7 +265,7 @@ export default function BookingRoutePage({ musical, turnstileSiteKey, initialAcc
           icon={<CircleAlert className="h-12 w-12 text-red-500" />}
           title="예매 정보를 불러오지 못했습니다."
           description={blockMessage}
-          action={<Button onClick={() => window.location.reload()} className="bg-purple-600 text-white">다시 시도</Button>}
+          action={<Button data-nav-trigger="" onClick={() => window.location.reload()} className="bg-purple-600 text-white">다시 시도</Button>}
         />
       </SitePageShell>
     )
@@ -283,9 +283,9 @@ export default function BookingRoutePage({ musical, turnstileSiteKey, initialAcc
                 <p className="mt-2 text-sm leading-6 text-gray-600">{blockMessage}</p>
                 {bookingPeriod && <p className="mt-2 text-sm leading-6 text-gray-500">예매 기간: {bookingPeriod}</p>}
               </div>
-              {needsLogin && <Button onClick={() => router.push(`/login?next=/performances/${musical.id}/booking`)} className="w-full bg-purple-600 text-white">로그인하고 선예매 권한 확인하기</Button>}
-              {!needsLogin && <Button variant="outline" onClick={() => router.push("/profile/bookings")} className="w-full">내 예약 내역 보기</Button>}
-              <Button variant="outline" onClick={() => router.push(`/performances/${musical.id}`)} className="w-full">공연 정보로 돌아가기</Button>
+              {needsLogin && <Button data-nav-trigger="" onClick={() => router.push(`/login?next=/performances/${musical.id}/booking`)} className="w-full bg-purple-600 text-white">로그인하고 선예매 권한 확인하기</Button>}
+              {!needsLogin && <Button data-nav-trigger="" variant="outline" onClick={() => router.push("/profile/bookings")} className="w-full">내 예약 내역 보기</Button>}
+              <Button data-nav-trigger="" variant="outline" onClick={() => router.push(`/performances/${musical.id}`)} className="w-full">공연 정보로 돌아가기</Button>
             </CardContent>
           </Card>
         </div>

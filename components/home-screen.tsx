@@ -80,7 +80,7 @@ export default function HomeScreen({ musicals }: { musicals: MusicalInfo[] }) {
           <section aria-labelledby="home-info-heading" className="space-y-3 border-t border-gray-200 px-4 pb-8 pt-5 dark:border-gray-800 sm:px-6">
             <h2 id="home-info-heading" className="text-xl font-bold text-gray-900 dark:text-white">이용 안내</h2>
             <Button asChild size="lg" className="w-full rounded-lg bg-purple-600 font-semibold text-white shadow-md hover:bg-purple-700">
-              <Link href="/profile/bookings" prefetch={false}>
+              <Link href="/profile/bookings" prefetch={false} data-nav-trigger="">
                 <CheckCircle2 aria-hidden="true" className="!size-5" />
                 내 예약 내역 보기
               </Link>

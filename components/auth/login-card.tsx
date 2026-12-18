@@ -13,7 +13,7 @@ export default function LoginCard({ next, error }: { next: string; error?: strin
         <p className="arte-text-reveal arte-text-reveal--second pt-1 text-base leading-6 text-gray-600">로그인하고 내 티켓을 한곳에서 확인하세요.</p>
       </CardHeader>
       <CardContent>
-        {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">로그인을 완료하지 못했습니다. 다시 시도해주세요.</p>}
+        {error && <p role="alert" className="arte-error-shake mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">로그인을 완료하지 못했습니다. 다시 시도해주세요.</p>}
         <OAuthLoginButton next={next} />
         <Link href="/" className="mt-5 block text-center text-sm font-medium text-purple-600 hover:text-purple-700">홈으로 돌아가기</Link>
       </CardContent>

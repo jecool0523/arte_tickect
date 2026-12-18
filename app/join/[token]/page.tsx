@@ -46,7 +46,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
                 <p className="text-sm leading-6 text-gray-600">이미 로그인한 계정에는 부원 가입 링크를 적용할 수 없습니다. 부원 가입 링크는 새 Google 계정으로 가입할 때만 사용할 수 있어요.</p>
                 <p className="text-sm leading-6 text-gray-500">기존 계정은 프로필에서 부원 승인을 요청해주세요.</p>
                 <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700">
-                  <Link href="/profile">프로필로 이동</Link>
+                  <Link href="/profile" data-nav-trigger="">프로필로 이동</Link>
                 </Button>
               </div>
             ) : loggedIn ? (
@@ -74,7 +74,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
             )
           ) : (
             <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700">
-              <Link href="/">홈으로 돌아가기</Link>
+              <Link href="/" data-nav-trigger="">홈으로 돌아가기</Link>
             </Button>
           )}
         </CardContent>

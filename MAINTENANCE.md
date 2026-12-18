@@ -51,6 +51,30 @@ Next 빌드와 타입 검사를 동시에 실행하지 않습니다. 회귀 스�
 - `data/musicals.ts`의 캐스트는 `image` 경로를 직접 가지고, DB 전용 공연(지킬 앤 하이드)은 `performance_settings.cast_members` 항목의 `image`를 `applyPerformanceSettings`가 읽습니다. 사진 파일은 `public/<공연>/cast/...`에 두고 160px 아바타를 `lib/poster-thumbnail.ts`의 `castThumbnails`에 매핑합니다. 새 사진을 추가할 때는 `image`에 원본 경로를 넣고 반드시 썸네일 매핑도 함께 추가하며, DB만 바꾸고 앱을 배포하지 않으면 기존 배포본은 `image`를 무시합니다.
 - 지킬 앤 하이드 9명 사진: `public/jekyll-and-hyde/cast/<배우>.webp`(900px 이하)와 `cast/thumbs/<배우>.webp`(160×160). 사진이 없는 캐스트는 기존처럼 기본 아이콘으로 표시됩니다.
 
+## 버튼 이동 피드백
+
+- `app/layout.tsx`의 `NavigationFeedback`가 문서 캡처 단계 클릭을 감지해 `data-nav-trigger`가 붙은 버튼/링크에 `data-nav-pending`을 설정합니다. 대기 중에는 `filter: brightness(0.9)`로 살짝 어두워지고, 라벨(아이콘·텍스트) 대신 현재 글자색 계열의 리플( shimmer) 막대가 표시됩니다(`lib/navigation-feedback.ts`, `app/globals.css`의 `[data-nav-pending]`·`arte-nav-ripple`).
+- 라우트가 바뀌면(`usePathname`) 자동 해제되고, 취소·실패 대비 12초 안전 타임아웃이 있습니다. 클릭 후 검증 실패 등으로 이동하지 않는 핸들러(예: 좌석 선택 완료)는 `clearNavigationFeedback()`을 호출합니다. 새 이동 버튼을 추가하면 `data-nav-trigger=""`를 붙이고, 비동기 처리 버튼(로딩 스피너·"처리 중…" 문구가 있는 버튼)은 대상이 아닙니다.
+- `Button` 공통 클래스에는 `active:brightness-95`가 있어 이동이 아니어도 누르는 동안 살짝 어두워집니다. 회귀 검사는 `scripts/test-navigation-feedback.mjs`.
+
+## 모션 · 전환 (transitions.dev)
+
+- `app/globals.css` 하단에 transitions.dev 레시피를 앱 토큰(`--tabs-*`, `--toast-*`, `--shake-*`, `--acc-*`, `--pulse-*`)으로 적응해 두었습니다. 각 블록의 `prefers-reduced-motion` 가드는 유지합니다.
+- 탭 슬라이딩: `components/musical-detail.tsx`의 상세 탭이 `.arte-tabs`/`.arte-tabs-pill`을 사용합니다. 활성 탭의 `offsetLeft`/`offsetWidth`를 pill에 쓰고, 첫 렌더·리사이즈(`ResizeObserver`)에서는 `is-ready`를 잠시 떼어 무애니메이션으로 스냅한 뒤 `requestAnimationFrame`으로 다시 켭니다.
+- 토스트: `components/ui/toast.tsx` 루트에 `arte-toast`를 붙여 350ms 상승(fade+scale+blur) / 250ms 퇴장을 적용했습니다. Radix swipe용 `data-[swipe=…]` transform 클래스는 유지해야 합니다(열기 애니메이션은 fill-mode 없이 끝나 swipe transform과 충돌하지 않음).
+- 오류 흔들림: 폼/액션 오류 메시지에 `arte-error-shake`를 붙이면 나타날 때 280ms 멀티세그먼트 흔들림이 재생됩니다. 같은 오류를 다시 낼 때는 오류 상태를 먼저 비워 언마운트시키거나 클래스를 뗐다 붙입니다(`profile-form`은 `error ? "arte-error-shake" : ""`).
+- 아코디언: `components/auth/fan-experience-card.tsx`의 경험치 기준 안내가 `.arte-acc`(grid rows 0fr↔1fr + 셰브론 scaleY 플립)를 사용합니다. 패딩은 `.arte-acc-panel-inner` 안쪽에만 둡니다.
+- 스켈레톤: `components/page-loading.tsx`가 `.arte-skeleton` 펄스를 사용합니다.
+- 회귀 검사: `scripts/test-motion-transitions.mjs`.
+
+## 모바일 팝업 (Vaul MobileSheet)
+
+- `components/ui/mobile-sheet.tsx`가 공통 팝업 셸입니다. `<640px`(`max-width: 639px`)에서는 Vaul `Drawer` 바텀시트(드래그 핸들·스와이프/배경/Esc 닫기·safe-area 하단 패딩), `>=640px`에서는 Radix `Dialog`(기존 `.arte-modal` 중앙 모달)로 렌더합니다. 분기는 `hooks/use-media-query.ts`의 `useSyncExternalStore`(SSR 스냅샷 `false`=데스크톱)이며 팝업은 모두 하이드레이션 이후 열리므로 깜빡임이 없습니다. 열림 상태는 항상 `open`/`onOpenChange`로 제어합니다.
+- 사용처: `components/layer-popup.tsx`(프로필 사용 안내·팬 등급 상승 축하, `footer` 확인 버튼), `components/sponsorship-dialog.tsx`(홈 후원, 폼 입력 보호를 위해 `handleOnly`), `components/home-visitor-notice.tsx`(첫 방문 안내, 스플래시 종료 후 1회), `components/seat-view-dialog.tsx`(좌석 시야, `handleOnly`·데스크톱 `sm:max-w-3xl`). 네 곳 모두 네이티브 `<dialog>`을 쓰지 않습니다.
+- 후원 다이얼로그 콘텐츠는 이제 열릴 때만 포털에 마운트되므로 홈 SSR HTML에는 후원 카드 문구(`아르떼 공연 후원`, `후원하기` 등)만 포함됩니다 — `scripts/test-home-guide.mjs`가 그 기준으로 검사합니다.
+- 바텀시트는 `prefers-reduced-motion`에서 `animation/transition-duration: 1ms !important`로 즉시 전환됩니다. Vaul이 런타임에 `<style>`을 주입하므로 CSP `style-src`의 `'unsafe-inline'`을 유지해야 합니다(`next.config.mjs`).
+- 회귀 검사: `scripts/test-mobile-sheet.mjs`, `scripts/test-profile-guide.mjs`.
+
 ## 장애 확인
 
 | 증상 | 먼저 확인할 것 |

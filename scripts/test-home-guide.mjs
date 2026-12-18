@@ -16,9 +16,8 @@ assert.ok(home.indexOf('id="home-review-heading"') < home.indexOf('id="home-info
 assert.match(home, /aria-roledescription="캐러셀"/)
 assert.match(home, /aria-label="다음 리뷰"/)
 assert.match(home, /아르떼 공연 후원/)
-assert.match(home, /후원 신청하고 송금 링크 받기/)
-assert.match(home, /공연 선예매 권한/)
-assert.match(home, /후원자 크레딧/)
+assert.match(home, /아르떼의 공연 제작과 운영을 함께 응원해주세요/)
+assert.match(home, /후원하기/)
 assert.match(home, /href="\/seat-views"/)
 const introUrl = "https://arte-randingpage.vercel.app/"
 assert.ok(home.includes(`<a href="${introUrl}"`), "Home card goes directly to ARTE introduction")

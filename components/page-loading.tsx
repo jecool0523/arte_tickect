@@ -8,7 +8,7 @@ export default function PageLoading({ title, active }: { title: string; active: 
       </header>
       <main className="mx-auto min-h-0 w-full max-w-2xl flex-1 overflow-y-auto p-4" aria-busy="true">
         <p role="status" className="mb-5 text-sm text-gray-600">{title} 페이지를 불러오는 중…</p>
-        <div aria-hidden="true" className="space-y-4 motion-safe:animate-pulse">
+        <div aria-hidden="true" className="arte-skeleton space-y-4">
           {[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-xl border border-gray-200 bg-gray-100" />)}
         </div>
       </main>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
@@ -57,6 +57,42 @@ export default function MusicalDetail({
 }: MusicalDetailProps) {
   const hasBooking = isKnownMusicalId(musicalInfo.id)
   const [activeTab, setActiveTab] = useState<DetailTab>("공연정보")
+  const visibleTabs: DetailTab[] = tabs.filter((tab) => hasBooking || tab !== "기대평/관람후기")
+  const activeTabKey = visibleTabs.includes(activeTab) ? activeTab : visibleTabs[0]
+  const tabsBarRef = useRef<HTMLDivElement | null>(null)
+  const tabButtonRefs = useRef<Partial<Record<DetailTab, HTMLButtonElement | null>>>({})
+
+  const placeTabsPill = useCallback(() => {
+    const bar = tabsBarRef.current
+    const activeButton = tabButtonRefs.current[activeTabKey]
+    const pill = bar?.querySelector<HTMLElement>(".arte-tabs-pill")
+    if (!bar || !activeButton || !pill) return
+    pill.style.transform = `translateX(${activeButton.offsetLeft}px)`
+    pill.style.width = `${activeButton.offsetWidth}px`
+  }, [activeTabKey])
+  const placeTabsPillRef = useRef(placeTabsPill)
+  placeTabsPillRef.current = placeTabsPill
+
+  // Slide between tabs on change; snap without transition on first paint and resize.
+  useEffect(() => {
+    placeTabsPill()
+  }, [placeTabsPill])
+
+  useEffect(() => {
+    const bar = tabsBarRef.current
+    if (!bar) return
+    const snap = () => {
+      bar.classList.remove("is-ready")
+      placeTabsPillRef.current()
+      void bar.querySelector<HTMLElement>(".arte-tabs-pill")?.offsetWidth
+      requestAnimationFrame(() => bar.classList.add("is-ready"))
+    }
+    snap()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(snap)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [])
 
   const renderCastList = () => musicalInfo.cast.length ? (
     <div className="space-y-6">
@@ -165,16 +201,20 @@ export default function MusicalDetail({
             </div>
           </div>
 
-          <div className="mt-6 flex space-x-2">
-            {tabs.filter((tab) => hasBooking || tab !== "기대평/관람후기").map((tab) => (
+          <div ref={tabsBarRef} role="tablist" aria-label="공연 상세 정보" className="arte-tabs mt-6">
+            <span className="arte-tabs-pill" aria-hidden="true" />
+            {visibleTabs.map((tab) => (
               <button
                 key={tab}
+                ref={(node) => { tabButtonRefs.current[tab] = node }}
                 type="button"
+                role="tab"
+                aria-selected={activeTabKey === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 rounded-lg border py-3 text-center text-sm font-medium transition-colors ${
-                  activeTab === tab
-                    ? "border-purple-500 bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400"
-                    : "border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                className={`arte-tab flex-1 rounded-lg py-2.5 text-center text-sm font-medium ${
+                  activeTabKey === tab
+                    ? "font-semibold text-purple-700 dark:text-purple-300"
+                    : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                 }`}
               >
                 {tab}
@@ -186,7 +226,7 @@ export default function MusicalDetail({
         <div className="h-2.5 bg-gray-100 dark:bg-gray-800" />
 
         <div className="p-5">
-          {activeTab === "공연정보" && (
+          {activeTabKey === "공연정보" && (
             <div>
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">작품 소개</h3>
               <p className="mb-6 leading-relaxed text-gray-700 dark:text-gray-300">{musicalInfo.synopsis}</p>
@@ -202,14 +242,14 @@ export default function MusicalDetail({
             </div>
           )}
 
-          {activeTab === "캐스트" && (
+          {activeTabKey === "캐스트" && (
             <div>
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">캐스트 정보</h3>
               {renderCastList()}
             </div>
           )}
 
-          {hasBooking && activeTab === "기대평/관람후기" && (
+          {hasBooking && activeTabKey === "기대평/관람후기" && (
             <div>
               <h3 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">기대평/관람후기</h3>
               <ReviewSection key={musicalInfo.id} musicalId={musicalInfo.id} initialReviews={initialReviews} />
@@ -222,10 +262,11 @@ export default function MusicalDetail({
         <div className="flex gap-2 px-4 pb-2 pt-3">
           {seatViewHref && (
             <Button asChild variant="outline" className="h-12 shrink-0 rounded-lg">
-              <Link href={seatViewHref}>좌석 시야 보기</Link>
+              <Link href={seatViewHref} data-nav-trigger="">좌석 시야 보기</Link>
             </Button>
           )}
           <Button
+            data-nav-trigger=""
             onClick={onNavigateToBooking}
             disabled={!hasBooking || isCheckingBookingPeriod}
             className="h-12 min-w-0 flex-1 rounded-lg bg-purple-600 px-5 text-base font-bold tracking-wide text-white shadow-lg transition-colors duration-200 hover:bg-purple-700"

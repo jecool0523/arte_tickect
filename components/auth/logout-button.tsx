@@ -31,7 +31,7 @@ export default function LogoutButton() {
         <LogOut className="mr-2 h-4 w-4" />
         {pending ? "로그아웃 중..." : "로그아웃"}
       </Button>
-      {failed && <p role="alert" className="text-sm text-red-600">로그아웃하지 못했습니다. 다시 시도해주세요.</p>}
+      {failed && <p role="alert" className="arte-error-shake text-sm text-red-600">로그아웃하지 못했습니다. 다시 시도해주세요.</p>}
     </>
   )
 }

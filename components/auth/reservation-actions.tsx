@@ -48,14 +48,14 @@ export default function ReservationActions({ reservation, showTicketLink = false
     finally { setBusy(false) }
   }
   return <div className="mt-4 space-y-3">
-    {showTicketLink && active && <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href={reservationTicketPath(reservation.sourceId, reservation.id)} prefetch={false}>내 티켓 확인하기</Link></Button>}
+    {showTicketLink && active && <Button asChild className="h-11 w-full bg-purple-600 text-white hover:bg-purple-700"><Link href={reservationTicketPath(reservation.sourceId, reservation.id)} prefetch={false} data-nav-trigger="">내 티켓 확인하기</Link></Button>}
     <div className="flex flex-wrap gap-2">
       {active && <Button variant="outline" className="h-11 border-red-200 text-red-700 hover:bg-red-50" disabled={busy || !hydrated} onClick={event => { returnFocus.current = event.currentTarget; setError(""); setAction("cancel") }}>예매 취소</Button>}
       {canRebook && <Button variant="outline" className="h-11 border-purple-200 text-purple-700 hover:bg-purple-50" disabled={busy || !hydrated} onClick={event => { returnFocus.current = event.currentTarget; setError(""); setAction("rebook") }}>{active ? "취소 후 재예매" : "재예매"}</Button>}
-      {cancelled && reservation.sourceId === "legacy" && <Button asChild variant="outline" className="h-11"><Link href="/performances">새 공연 둘러보기</Link></Button>}
+      {cancelled && reservation.sourceId === "legacy" && <Button asChild variant="outline" className="h-11"><Link href="/performances" data-nav-trigger="">새 공연 둘러보기</Link></Button>}
     </div>
     {notice && <p role="status" className="text-sm leading-6 text-purple-700">{notice}</p>}
-    {!action && error && <div role="alert" className="space-y-2"><p className="text-sm text-red-600">{error}</p><Button variant="outline" onClick={() => router.refresh()}>예약 내역 새로고침</Button></div>}
+    {!action && error && <div role="alert" className="arte-error-shake space-y-2"><p className="text-sm text-red-600">{error}</p><Button variant="outline" onClick={() => router.refresh()}>예약 내역 새로고침</Button></div>}
     <AlertDialog.Root open={action !== null} onOpenChange={open => { if (!open && !busy) setAction(null) }}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-gray-950/50 backdrop-blur-sm" />
@@ -66,7 +66,7 @@ export default function ReservationActions({ reservation, showTicketLink = false
           </AlertDialog.Description>
           <p className="mt-4 break-words rounded-lg bg-gray-50 p-3 text-sm leading-6">{reservation.musicalTitle} · {formatSeatGradeLabel(reservation.seat_grade)}<br />{reservation.selected_seats.join(", ")}</p>
           {action === "rebook" && active && <p className="mt-3 text-sm leading-6 text-gray-600">현재 예매 기간과 권한을 확인할 수 없거나 재예매가 불가능하면 기존 예약을 취소하지 않습니다.</p>}
-          {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="arte-error-shake mt-3 text-sm text-red-600">{error}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild><Button variant="outline" className="h-11" disabled={busy}>돌아가기</Button></AlertDialog.Cancel>
             <Button className={`h-11 text-white ${action === "cancel" ? "bg-red-600 hover:bg-red-700" : "bg-purple-600 hover:bg-purple-700"}`} disabled={busy || !hydrated} onClick={() => void execute()}>{busy ? "처리 중…" : action === "rebook" ? active ? "취소하고 재예매하기" : "재예매 시작하기" : "예매 취소하기"}</Button>

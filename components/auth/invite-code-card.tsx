@@ -73,7 +73,7 @@ export default function InviteCodeCard() {
               <Input id="invite-code" value={code} onChange={(event) => setCode(event.target.value)} maxLength={2048}
                 placeholder="초대 코드 또는 /join/... 링크 붙여넣기" autoComplete="off" disabled={pending} className="h-11 text-base" />
             </div>
-            {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="arte-error-shake rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <Button type="submit" disabled={pending} className="h-11 w-full rounded-lg bg-purple-600 font-semibold text-white hover:bg-purple-700">
               {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <KeyRound className="mr-2 h-4 w-4" aria-hidden="true" />}
               {pending ? "등록 중…" : "초대 코드 등록하기"}
